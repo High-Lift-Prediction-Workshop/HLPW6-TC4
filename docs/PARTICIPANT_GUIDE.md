@@ -81,7 +81,7 @@ For volume use a separate `.../<case_id>/volume` writer with `pressure` and `vel
 
 ## 4. Evaluate and inspect
 
-**Scoring support** contains the reference arrays, weights, geometry and interpolation data used by the evaluator. These commands require the validated support release described in [release status](RELEASE_STATUS.md):
+**Scoring support** contains the reference arrays, weights, geometry and interpolation data used by the evaluator. Download the compact profile archive from the [FluidsBench prerelease](https://github.com/FluidsBench/fluidsbench-submission/releases/tag/hiliftaeroml-rebuilt-profile-support-v2-preview) and follow its checksum and extraction instructions. Obtain the separate native scoring inputs from the organiser as described in [release status](RELEASE_STATUS.md).
 
 ```sh
 uv run hlpw6-aiml validate-entry ./var/my-entry
