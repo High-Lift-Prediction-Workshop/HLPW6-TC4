@@ -18,7 +18,8 @@ from .contracts import (
 from .entry import split_record, validate_entry
 from .jsonio import read_json, read_json_bytes, sha256_file
 from .metrics import aggregate_cases, validate_case_metrics
-from .profiles import validate_profile_payload
+from .profiles import score_profile_payload, validate_profile_payload
+from .rebuilt_profiles import RebuiltProfiles
 from .scores import calculate_scores, finite
 
 PackageError = ContractError
@@ -45,7 +46,9 @@ def _same_numbers(left: dict[str, Any], right: dict[str, Any], label: str) -> No
             raise ContractError(f"{label}.{key} differs from the retained case evidence")
 
 
-def verify_package(path: Path | str, *, allow_demonstration: bool = False) -> VerifiedPackage:
+def verify_package(
+    path: Path | str, *, allow_demonstration: bool = False, rebuilt: RebuiltProfiles | None = None
+) -> VerifiedPackage:
     source = Path(path)
     if source.is_symlink() or not source.is_file():
         raise ContractError("package must be a regular ZIP file")
@@ -73,6 +76,8 @@ def verify_package(path: Path | str, *, allow_demonstration: bool = False) -> Ve
                 raise ContractError("demonstration packages are not workshop submissions")
             if result["evaluation_kind"] == "native_predictions":
                 require_native_release()
+                if rebuilt is None or result.get("profile_support_manifest_sha256") != rebuilt.manifest_sha256:
+                    raise ContractError("native package requires the matching rebuilt profile scoring support")
             if result.get("dataset") != dataset_identity():
                 raise ContractError("dataset identity differs from the pinned HiLiftAeroML release")
             expected_evaluator = {
@@ -124,23 +129,19 @@ def verify_package(path: Path | str, *, allow_demonstration: bool = False) -> Ve
                 row["path"]: row["sha256"]
                 for row in read_json_bytes(archive.read("package-manifest.json"))["files"]
             }
-            for row in rows:
+            for row, case in zip(rows, cases, strict=True):
                 expected_path = f"profiles/cases/{row['case_id']}.npz"
                 if row["path"] != expected_path or expected_path not in members:
                     raise ContractError("profile artifact has an unexpected package location")
                 if row["sha256"] != hashes[expected_path]:
                     raise ContractError("profile index and package manifest hashes differ")
                 arrays = validate_profile_payload(archive.read(expected_path), row, scope)
-                del arrays
-                if result["evaluation_kind"] == "native_predictions":
-                    expected = case_identities("profiles")[row["case_id"]]
-                    if row["surface_cp"] != expected["surface_cp"]:
-                        raise ContractError("surface profile identity differs from pinned support")
-                    if (
-                        scope == "surface_and_volume"
-                        and row["volume_velocity"] != expected["volume_velocity"]
-                    ):
-                        raise ContractError("velocity profile identity differs from pinned support")
+                if result["evaluation_kind"] == "native_predictions" and rebuilt is not None:
+                    support, _ = rebuilt.case(row["case_id"])
+                    scores = score_profile_payload(arrays, row, support, scope)
+                    _same_numbers(
+                        {key: case["metric_values"][key] for key in scores}, scores, row["case_id"]
+                    )
                 allowed.add(expected_path)
             if result.get("has_regional_diagnostics") is not (
                 "regional-diagnostics.json" in members
@@ -173,7 +174,8 @@ def verify_package(path: Path | str, *, allow_demonstration: bool = False) -> Ve
 
 
 def package_result(
-    root: Path | str, output: Path | str, *, allow_demonstration: bool = False
+    root: Path | str, output: Path | str, *, allow_demonstration: bool = False,
+    rebuilt: RebuiltProfiles | None = None,
 ) -> dict[str, Any]:
     root, output = Path(root), Path(output)
     index = read_json(root / "profiles/index.json")
@@ -188,7 +190,7 @@ def package_result(
         paths.append("regional-diagnostics.json")
     receipt = deterministic_zip(root, output, paths)
     try:
-        verify_package(output, allow_demonstration=allow_demonstration)
+        verify_package(output, allow_demonstration=allow_demonstration, rebuilt=rebuilt)
     except BaseException:
         output.unlink(missing_ok=True)
         output.with_suffix(output.suffix + ".sha256").unlink(missing_ok=True)

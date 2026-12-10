@@ -8,7 +8,7 @@ from typing import Any
 
 from .jsonio import canonical_json_bytes, read_json, sha256_file
 
-EVALUATOR_VERSION = "hlpw6-aiml-evaluator-v0.1.0"
+EVALUATOR_VERSION = "hlpw6-aiml-evaluator-v0.2.0"
 DATASET_REPOSITORY = "nvidia/HiLiftAeroML"
 DATASET_REVISION = "bbec30bcfc6103309c1375c5228b3ad0a586bfaf"
 ARCHIVE_REVISION = "1c266d3869bc2968ff97d2107c9c3919be03ed32"
@@ -45,6 +45,8 @@ def require_native_release() -> dict[str, Any]:
     if (
         release.get("schema") != "hlpw6-native-support-release-v1"
         or release.get("status") != "validated"
+        or release.get("profile_support_manifest_sha256")
+        != read_json(contract_root() / "fluidsbench-profile-binding.json")["manifest_sha256"]
     ):
         raise ContractError("native support release has not passed scientific activation checks")
     return release

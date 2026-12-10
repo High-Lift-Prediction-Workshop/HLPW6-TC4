@@ -1,14 +1,14 @@
 # HLPW6 AI/ML participant guide
 
-This workflow is for the **6th High Lift Prediction Workshop AI/ML Technical Working Group** using **HiLiftAeroML**. Version 0.1.0 is a preview; read [release status](RELEASE_STATUS.md) before planning a workshop run.
+This workflow is for the **6th High Lift Prediction Workshop AI/ML Technical Working Group** using **HiLiftAeroML**. Version 0.2.0 is a preview; read [release status](RELEASE_STATUS.md) before planning a workshop run.
 
 ## 1. Install
 
 Install Python 3.12 and `uv`, then:
 
 ```sh
-git clone https://github.com/neilashton/hlpw6-aiml-submission.git
-cd hlpw6-aiml-submission
+git clone --branch tc4-corvid-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
+cd HLPW6-TC4
 uv sync --frozen
 uv run hlpw6-aiml list-splits
 ```
@@ -17,13 +17,13 @@ uv run hlpw6-aiml list-splits
 
 ```sh
 uv run hlpw6-aiml init-entry ./var/my-entry \
-  --split full --scope surface_only --submission-id team-method-v1 \
+  --split single_aoa_12 --scope surface_only --submission-id team-method-v1 \
   --method-name 'My model' --contact-email participant@example.org
 ```
 
 Use `surface_and_volume` for both domains. Surface-only entries earn no volume points; the remaining weights stay fixed. Their maximum is **60/100**, compared with **100/100** for complete surface-plus-volume entries. Missing volume metrics are `null` and display **Not submitted**. See [scoring definitions](SCORING.md) for the weights and reductions.
 
-Every entry must cover the **complete test set** for its declared split, in the evaluation order recorded in the entry. This inherited order differs from the published dataset's test ordering; membership is identical. Full training and validation lists are pinned in [`contract/splits/`](../contract/splits/).
+Every entry must cover the **complete test set** for its declared split, in the evaluation order recorded in the entry. This inherited order differs from the published dataset's test ordering; membership is identical. For the pilot, use the 36-case `single_aoa_12` split if it matches your trained model, or agree a different official split with the organiser. The 360-case `full` split is the common workshop comparison. Full training and validation lists are pinned in [`contract/splits/`](../contract/splits/).
 
 ### Training declaration
 
@@ -86,24 +86,38 @@ For volume use a separate `.../<case_id>/volume` writer with `pressure` and `vel
 ```sh
 uv run hlpw6-aiml validate-entry ./var/my-entry
 uv run hlpw6-aiml evaluate-entry ./var/my-entry \
-  --support /path/to/validated-hlpw6-support --output ./output/my-entry
+  --support /path/to/validated-hlpw6-support \
+  --profile-support /path/to/rebuilt-compact-support --output ./output/my-entry
 uv run hlpw6-aiml report ./output/my-entry --output ./var/my-report.html
 ```
+
+Before the complete run, check a case from your entry:
+
+```sh
+uv run hlpw6-aiml evaluate-case ./var/my-entry CASE_ID \
+  --support /path/to/validated-hlpw6-support \
+  --profile-support /path/to/rebuilt-compact-support \
+  --output ./var/first-case
+```
+
+Replace `CASE_ID` with the exact ID you wrote predictions for. This produces a case diagnostic. Run the complete declared split to create an eligible submission ZIP.
 
 Use `--scratch /path/with-space` to place native prediction memory maps on suitable storage. `--resume` reuses complete cases only for unchanged entry, support-index and prediction identities. Retain the full output directory while resuming. Changed inputs require a fresh output directory.
 
 ## 5. Package
 
 ```sh
-uv run hlpw6-aiml package ./output/my-entry --output ./var/team-method-v1-full.zip
-uv run hlpw6-aiml verify-package ./var/team-method-v1-full.zip
+uv run hlpw6-aiml package ./output/my-entry --profile-support /path/to/rebuilt-compact-support \
+  --output ./var/team-method-v1-aoa12.zip
+uv run hlpw6-aiml verify-package ./var/team-method-v1-aoa12.zip \
+  --profile-support /path/to/rebuilt-compact-support
 ```
 
 The submission ZIP contains the entry, aggregate scores, per-case evidence, compact predicted profiles and optional regional diagnostics. It excludes native fields, meshes, scoring truth, checkpoints and local working files. A SHA-256 sidecar accompanies the ZIP. Packaging is deterministic for identical result files.
 
 ## 6. Deliver
 
-When the **HLPW6 organiser's confidential delivery channel** is announced, send the ZIP and its SHA-256 file manually. Keep native predictions and local reports on your computer. Review is private, with no public leaderboard or automatic upload. No delivery endpoint is configured for this preview.
+Send the original ZIP and its SHA-256 sidecar directly to the HLPW6 organiser via the private transfer method agreed for the pilot. If the ZIP is large, share a private download link. Keep native predictions and local reports on your computer. The organiser will confirm import and agree any public release of scores or profiles with your team.
 
 ## Offline smoke check
 

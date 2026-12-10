@@ -2,7 +2,7 @@
 
 Prepare, evaluate and package HiLiftAeroML predictions for the **6th High Lift Prediction Workshop (HLPW6) AI/ML Technical Working Group**.
 
-**Preview v0.1.0:** synthetic tests pass. Workshop submissions remain closed until validation against the original evaluator and scoring data is complete. See [release status](docs/RELEASE_STATUS.md).
+**Pilot preview v0.2.0:** synthetic tests pass. Workshop submissions remain closed until validation against the original evaluator and scoring data is complete. See [release status](docs/RELEASE_STATUS.md).
 
 | Scope | Required predictions | Maximum score |
 |---|---|---:|
@@ -16,8 +16,8 @@ Both scopes use the same 14 evaluation regimes. Missing volume metrics display *
 Install Python 3.12 and `uv`, then:
 
 ```sh
-git clone https://github.com/neilashton/hlpw6-aiml-submission.git
-cd hlpw6-aiml-submission
+git clone --branch tc4-corvid-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
+cd HLPW6-TC4
 uv sync --frozen
 uv run hlpw6-aiml --help
 uv run hlpw6-aiml list-splits
@@ -25,7 +25,7 @@ uv run hlpw6-aiml list-splits
 
 Follow the [participant guide](docs/PARTICIPANT_GUIDE.md) to declare training, write predictions, evaluate and deliver a submission ZIP. Its [synthetic example](docs/PARTICIPANT_GUIDE.md#offline-smoke-check) needs no dataset download.
 
-Delivery is manual through a confidential HLPW6 channel, yet to be announced. Organisers review results privately; there is no automatic upload or public leaderboard.
+For the coordinated pilot, send the generated ZIP and its SHA-256 sidecar to the organiser using the private transfer method agreed for the pilot. The organiser verifies the package locally and can publish approved scores and profiles.
 
 ## Reference
 

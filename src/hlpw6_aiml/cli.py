@@ -7,9 +7,10 @@ from pathlib import Path
 
 from .contracts import EVALUATOR_VERSION, SCOPES, official_splits
 from .entry import init_entry, load_entry
-from .evaluation import evaluate_entry
+from .evaluation import evaluate_case, evaluate_entry
 from .fetch import fetch_data
 from .packaging import package_result, verify_package
+from .rebuilt_profiles import RebuiltProfiles
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,6 +53,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Use synthetic support; output is never a workshop submission",
     )
+    single = sub.add_parser("evaluate-case", help="Check one real case before running a full split")
+    single.add_argument("entry", type=Path)
+    single.add_argument("case_id")
+    single.add_argument("--support", type=Path, required=True)
+    single.add_argument("--output", type=Path, required=True)
+    single.add_argument("--scratch", type=Path)
     package = sub.add_parser("package", help="Build and verify a submission ZIP")
     package.add_argument("result", type=Path)
     package.add_argument("--output", type=Path, required=True)
@@ -59,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     verify = sub.add_parser("verify-package", help="Verify a packaged result")
     verify.add_argument("package", type=Path)
     verify.add_argument("--allow-demonstration", action="store_true")
+    for command in (evaluate, single, package, verify):
+        command.add_argument("--profile-support", type=Path, help="Pinned FluidsBench compact-v2 release")
+    check = sub.add_parser("check-profile-support", help="Check the rebuilt compact-v2 release")
+    check.add_argument("profile_support", type=Path)
+    check.add_argument("--case", action="append", dest="cases", help="Check only the selected cases")
     report = sub.add_parser("report", help="Write a standalone local HTML metric report")
     report.add_argument("result", type=Path)
     report.add_argument("--output", type=Path, required=True)
@@ -70,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument("--scope", choices=SCOPES, default="surface_and_volume")
     args = parser.parse_args(argv)
     try:
+        support_path = getattr(args, "profile_support", None)
+        rebuilt = RebuiltProfiles(support_path) if support_path else None
         if args.command == "list-splits":
             result = [
                 {
@@ -112,13 +126,28 @@ def main(argv: list[str] | None = None) -> int:
                 resume=args.resume,
                 demonstration=args.demonstration,
                 scratch_root=args.scratch,
+                rebuilt=rebuilt,
             )
+        elif args.command == "evaluate-case":
+            entry = load_entry(args.entry)
+            if args.case_id not in entry["test_case_ids"]:
+                raise ValueError("case_id must belong to the entry's declared test split")
+            result = evaluate_case(
+                args.entry, args.support, args.case_id, entry["prediction_scope"], args.output,
+                scratch_root=args.scratch, rebuilt=rebuilt,
+            )
+        elif args.command == "check-profile-support":
+            assert rebuilt is not None
+            cases = args.cases or rebuilt.records
+            for case_id in cases:
+                rebuilt.case(case_id)
+            result = {"manifest_sha256": rebuilt.manifest_sha256, "cases_checked": len(cases)}
         elif args.command == "package":
             result = package_result(
-                args.result, args.output, allow_demonstration=args.allow_demonstration
+                args.result, args.output, allow_demonstration=args.allow_demonstration, rebuilt=rebuilt
             )
         elif args.command == "verify-package":
-            verified = verify_package(args.package, allow_demonstration=args.allow_demonstration)
+            verified = verify_package(args.package, allow_demonstration=args.allow_demonstration, rebuilt=rebuilt)
             result = {
                 "valid": True,
                 "sha256": verified.package_sha256,

@@ -17,6 +17,7 @@ from .jsonio import canonical_json_bytes, read_json, sha256_bytes, sha256_file, 
 from .metrics import FieldAccumulator
 from .packaging import result_document
 from .profiles import encode_profiles
+from .rebuilt_profiles import RebuiltProfiles
 from .reference.compact_profiles import load_compact_support_npz
 from .reference.exact_moment_audit import (
     CompensatedIntegrals,
@@ -301,8 +302,11 @@ def evaluate_case(
     *,
     demonstration: bool = False,
     scratch_root: Path | None = None,
+    rebuilt: RebuiltProfiles | None = None,
 ) -> dict[str, Any]:
     support, root = open_case_support(support_root, case_id, demonstration=demonstration)
+    if demonstration == (rebuilt is not None):
+        raise ContractError("native evaluation requires rebuilt profile support; demos use synthetic support")
     case = {"case_id": case_id, "metric_values": {}, "field_statistics": {}, "coverage": {}}
     output.mkdir(parents=True, exist_ok=False)
     try:
@@ -340,10 +344,13 @@ def evaluate_case(
                 case["metric_values"][key] = abs(
                     forces["prediction"][coefficient] - forces["truth"][coefficient]
                 )
-            profile_path = root / safe_relative_path(support["profiles"]["path"])
-            if sha256_file(profile_path) != support["profiles"]["sha256"]:
-                raise ContractError("compact profile support checksum differs")
-            profile_support, _ = load_compact_support_npz(profile_path)
+            if rebuilt is None:
+                profile_path = root / safe_relative_path(support["profiles"]["path"])
+                profile_support, profile_digest = load_compact_support_npz(profile_path)
+            else:
+                profile_support, profile_digest = rebuilt.case(case_id)
+            if profile_digest != support["profiles"]["sha256"]:
+                raise ContractError("native stencils are bound to a different compact profile artifact")
             cp = _stencil(
                 mapped["pressure"], identifiers["raw_point_ids"], support["cp_stencil"], root
             )
@@ -380,10 +387,13 @@ def evaluate_entry(
     resume: bool = False,
     demonstration: bool = False,
     scratch_root: Path | None = None,
+    rebuilt: RebuiltProfiles | None = None,
 ) -> dict[str, Any]:
     entry = load_entry(entry_root)
     if not demonstration:
         require_native_release()
+    if demonstration == (rebuilt is not None):
+        raise ContractError("native evaluation requires rebuilt profile support; demos use synthetic support")
     if output.exists() and not resume:
         raise ContractError("output already exists; use --resume for the same entry and support")
     output.mkdir(parents=True, exist_ok=True)
@@ -402,6 +412,7 @@ def evaluate_entry(
         "support_index_sha256": sha256_file(support_root / "index.json"),
         "prediction_manifests": prediction_hashes,
         "demonstration": demonstration,
+        "profile_support_manifest_sha256": rebuilt.manifest_sha256 if rebuilt else None,
     }
     if (output / "evaluation.json").exists():
         if read_json(output / "evaluation.json") != binding:
@@ -424,6 +435,7 @@ def evaluate_entry(
                 directory,
                 demonstration=demonstration,
                 scratch_root=scratch_root,
+                rebuilt=rebuilt,
             )
         destination = output / "profiles/cases" / (case_id + ".npz")
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -442,6 +454,8 @@ def evaluate_entry(
     )
     regional = aggregate_regions(cases, entry["prediction_scope"])
     result["has_regional_diagnostics"] = regional is not None
+    if rebuilt is not None:
+        result["profile_support_manifest_sha256"] = rebuilt.manifest_sha256
     write_json(output / "entry.json", entry)
     write_json(
         output / "metrics/cases.json", {"schema": "hlpw6-aiml-case-metrics-v1", "cases": cases}

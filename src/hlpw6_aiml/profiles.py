@@ -116,3 +116,29 @@ def validate_profile_payload(
         if volume["valid_row_count"] + volume["invalid_row_count"] != 4005:
             raise ContractError("velocity profile coverage differs")
     return arrays
+
+
+def score_profile_payload(
+    arrays: dict[str, np.ndarray],
+    metadata: dict[str, Any],
+    support: dict[str, np.ndarray],
+    scope: str,
+) -> dict[str, float | None]:
+    expected = reference.compact_case_metadata(support)
+    if metadata["surface_cp"] != expected["surface_cp"]:
+        raise ContractError("surface profile identity differs from rebuilt scoring support")
+    if scope == "surface_only":
+        decoded = decode_cp(arrays["cp_q_delta"], support["cp_branch_point_offsets"])
+        return {"cp_cut_r2": reference._score_cp(decoded, support), "velocity_profile_r2": None}
+    if metadata["volume_velocity"] != expected["volume_velocity"]:
+        raise ContractError("velocity profile identity differs from rebuilt scoring support")
+    return reference.score_compact_profiles(
+        {
+            "cp_q_delta": arrays["cp_q_delta"],
+            "velocity_speed_over_u_inf": reference.decode_velocity_storage(
+                arrays["velocity_speed_over_u_inf"]
+            ),
+        },
+        support=support,
+        metadata=expected,
+    )

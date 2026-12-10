@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hlpw6-aiml-submission"
-version = "0.1.0"
+version = "0.2.0"
 description = "HiLiftAeroML evaluation and confidential submission packaging for HLPW6 AI/ML"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
