@@ -7,7 +7,7 @@ This workflow is for the **6th High Lift Prediction Workshop AI/ML Technical Wor
 Install Python 3.12 and `uv`, then:
 
 ```sh
-git clone --branch tc4-corvid-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
+git clone --branch tc4-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
 cd HLPW6-TC4
 uv sync --frozen
 uv run hlpw6-aiml list-splits

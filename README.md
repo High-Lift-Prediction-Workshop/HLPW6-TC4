@@ -16,7 +16,7 @@ Both scopes use the same 14 evaluation regimes. Missing volume metrics display *
 Install Python 3.12 and `uv`, then:
 
 ```sh
-git clone --branch tc4-corvid-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
+git clone --branch tc4-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
 cd HLPW6-TC4
 uv sync --frozen
 uv run hlpw6-aiml --help
