@@ -14,3 +14,9 @@ support/
 data/
 .env
 .DS_Store
+
+# Local inference and pilot results
+outputs/
+demo-*/
+submission.zip
+submission.zip.sha256

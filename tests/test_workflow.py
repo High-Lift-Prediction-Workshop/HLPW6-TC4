@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from hlpw6_aiml.archive import deterministic_zip, npz_arrays
-from hlpw6_aiml.contracts import ContractError, official_splits
+from hlpw6_aiml.contracts import ContractError, contract_root, official_splits
 from hlpw6_aiml.demo import create_demo
 from hlpw6_aiml.entry import init_entry, validate_entry
 from hlpw6_aiml.evaluation import evaluate_entry
@@ -60,7 +60,9 @@ def test_complete_scope_workflow_and_determinism(workflow):
 
 def test_native_activation_is_explicit(workflow):
     root, _, _ = workflow
-    with pytest.raises(ContractError, match="not activated"):
+    active = (contract_root() / "native-support-release.json").is_file()
+    message = "requires rebuilt profile support" if active else "not activated"
+    with pytest.raises(ContractError, match=message):
         evaluate_entry(root / "entry", root / "support", root / "production")
 
 

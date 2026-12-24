@@ -1,36 +1,35 @@
-# HLPW6 AI/ML submission
+# HLPW6 TC4 · HiLiftAeroML checkpoint pilot
 
-Prepare, evaluate and package HiLiftAeroML predictions for the **6th High Lift Prediction Workshop (HLPW6) AI/ML Technical Working Group**.
+Run your model on an official HiLiftAeroML test split, score its predictions **locally against the native CFD reference**, and send a compact result to the HLPW6 AI/ML Technical Working Group. Your model checkpoint and full prediction fields stay with you.
 
-**Pilot preview v0.2.0:** synthetic tests pass. Workshop submissions remain closed until validation against the original evaluator and scoring data is complete. See [release status](docs/RELEASE_STATUS.md).
+The [public checkpoint pilot](docs/RELEASE_STATUS.md) covers **all 14 official splits** in both scopes. General workshop intake is not open. Choose the split that matches your training and cover its entire test set.
 
-| Scope | Required predictions | Maximum score |
+| Prediction scope | Required native fields | Maximum score |
 |---|---|---:|
-| `surface_only` | Pressure and wall shear at every native surface point | 60/100 |
-| `surface_and_volume` | Surface fields plus pressure and velocity at every valid native volume point | 100/100 |
+| `surface_only` | Pressure and wall shear at every surface point | 60/100 |
+| `surface_and_volume` | Surface fields plus pressure and velocity at every valid volume point | 100/100 |
 
-Both scopes use the same 14 evaluation regimes. Missing volume metrics display **Not submitted** and earn zero points; weights stay fixed. Forces are integrated from surface fields. Profiles and regional diagnostics retain their native physical support.
+Forces and profiles come from your fields. Missing volume metrics display **Not submitted** and contribute zero; the remaining weights do not increase. See [scoring](docs/SCORING.md).
 
-## Start
+## Install from `tc4-pilot`
 
-Install Python 3.12 and `uv`, then:
+Use Python 3.12 and pip. The participant tools need no PhysicsNeMo, VTK or GPU. Keep the checkout for the export script and example.
 
 ```sh
 git clone --branch tc4-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
 cd HLPW6-TC4
-uv sync --frozen
-uv run hlpw6-aiml --help
-uv run hlpw6-aiml list-splits
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+hlpw6-aiml list-splits
 ```
 
-Follow the [participant guide](docs/PARTICIPANT_GUIDE.md) to declare training, write predictions, evaluate and deliver a submission ZIP. Its [synthetic example](docs/PARTICIPANT_GUIDE.md#offline-smoke-check) needs no dataset download.
+## Run the pilot
 
-For the coordinated pilot, send the generated ZIP and its SHA-256 sidecar to the organiser using the private transfer method agreed for the pilot. The organiser verifies the package locally and can publish approved scores and profiles.
+1. **[Follow the participant quickstart](docs/PARTICIPANT_QUICKSTART.md#2-declare-an-entry)** to declare your entry, reuse or download test data and install scoring support.
+2. Run your own inference. Use [the inference example](examples/export_inference.py) or export [prediction chunks](docs/PREDICTION_FORMAT.md) with `python scripts/export_predictions.py`. Check one case, score the full split and review the local report.
+3. **[Package and verify](docs/SUBMISSION.md)**, then email only `submission.zip` and `submission.zip.sha256` privately to [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk).
 
-## Reference
+Want to check the installation without downloading CFD data? Try the [offline smoke check](docs/PARTICIPANT_GUIDE.md#offline-smoke-check).
 
-- [Scoring definitions](docs/SCORING.md)
-- [Native support specification](docs/NATIVE_SUPPORT.md) for organiser integration
-- [Development and source identities](docs/DEVELOPMENT.md), including the pinned dataset revision
-
-Code: Apache-2.0. HiLiftAeroML data: CC-BY-4.0. Attribution: [NOTICE](NOTICE) and [UPSTREAM.json](UPSTREAM.json).
+Code: Apache-2.0. HiLiftAeroML data: CC BY 4.0. See [NOTICE](NOTICE) and [UPSTREAM.json](UPSTREAM.json) for attribution.

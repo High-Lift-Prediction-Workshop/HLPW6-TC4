@@ -2,18 +2,24 @@
 
 ## Check the software
 
+Use Python 3.12 and `uv` from the repository root. The test extra is for development; local scoring does not require PhysicsNeMo, the VTK Python package or a GPU.
+
 ```sh
 uv sync --frozen --extra test
 uv run pytest
 uv run ruff check src tests
 ```
 
-The [offline smoke check](PARTICIPANT_GUIDE.md#offline-smoke-check) exercises the complete synthetic workflow in either scope. Synthetic checks do not establish scientific equivalence: [release status](RELEASE_STATUS.md) lists the original-evaluator validation required before workshop intake.
+The `demo` command creates artificial inputs for offline workflow checks in either scope. It does not exercise the native CFD reference. For real inputs, follow [Native scoring support](NATIVE_SUPPORT.md). See [Release status](RELEASE_STATUS.md) for the scope of the completed rehearsal.
 
-## Dataset and contract
+## Reproducibility and verification
 
-The dataset is [NVIDIA HiLiftAeroML](https://huggingface.co/datasets/nvidia/HiLiftAeroML/tree/bbec30bcfc6103309c1375c5228b3ad0a586bfaf), pinned to revision `bbec30bcfc6103309c1375c5228b3ad0a586bfaf`. Its native archives retain their earlier immutable identities. Train/validation membership matches the dataset release; evaluation order preserves the inherited workflow. Each output binds the full HLPW6 contract hash.
+- The [14 split definitions](../contract/splits/) pin training, validation and ordered test lists. They share eight distinct ordered test sets. Do not infer the training split from the test set alone.
+- The evaluator records its version and a SHA-256 hash of the [`contract/`](../contract/) file inventory, including each file’s digest. `evaluation.json` also records the environment, precision policy and hashes of the entry, prediction manifests, support index, reference recipe, truth bundle manifest and profile manifest. Use `evaluate-entry --resume` only with unchanged inputs and run settings; it rechecks the binding and completed case files.
+- `verify-package` checks the ordered case evidence, recomputes field metrics from stored statistics and split scores from case results, and re-scores compact predictions against matching profile support. It does not rerun inference or reconstruct the full native fields. Checksums establish integrity, not authorship or how a checkpoint was trained.
 
-The workflow derives from the AutoCFD5 repositories, with HiLift numerical reference routines from the HiLiftAeroML implementation in FluidsBench. These are retained for attribution in [NOTICE](../NOTICE) and [UPSTREAM.json](../UPSTREAM.json); participant-facing branding and package envelopes use HLPW6. Code is Apache-2.0. HiLiftAeroML data remains under its own CC-BY-4.0 license. No existing participant results or upload destinations were copied into this repository.
+## Dataset and credit
 
-The contract is the versioned set of evaluation definitions in [`contract/`](../contract/). See the [scoring reference](SCORING.md) for metric conventions and the [native support specification](NATIVE_SUPPORT.md) for the adapter format.
+[NVIDIA HiLiftAeroML](https://huggingface.co/datasets/nvidia/HiLiftAeroML/tree/bbec30bcfc6103309c1375c5228b3ad0a586bfaf) is pinned to revision `bbec30bcfc6103309c1375c5228b3ad0a586bfaf`. Native archives retain their separate revision `1c266d3869bc2968ff97d2107c9c3919be03ed32` and [source identities](../contract/source-identity/).
+
+The submission and dashboard workflow derives from AutoCFD5. The [scoring](SCORING.md) routines build on the HiLiftAeroML reference implementation in FluidsBench. See [NOTICE](../NOTICE) and [UPSTREAM.json](../UPSTREAM.json) for attribution, source revisions and original numerical routine hashes. The software is [Apache-2.0](../LICENSE); NVIDIA HiLiftAeroML data remains under its separate CC-BY-4.0 license.

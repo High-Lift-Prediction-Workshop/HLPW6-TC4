@@ -1,26 +1,38 @@
-# Native support adapter format
+# Native scoring support
 
-This is the **new prepared-support interface**, awaiting integration with and validation against the original native HiLiftAeroML evaluator. It is not a claim that authoritative native support has been exported. See [release status](RELEASE_STATUS.md).
+The [checkpoint pilot](RELEASE_STATUS.md) scores predictions on the original HiLiftAeroML mesh. The evaluator reads reference fields and geometry directly from native VTU files. You do not need to export a second set of reference arrays or install the VTK Python package, PhysicsNeMo or a GPU for scoring.
 
-## Support files
+## Install and check one case
 
-Support has a root `index.json` and `cases/<case_id>/case.json`. The index uses `hlpw6-native-support-index-v1`, a `demonstration` boolean, and `cases: {case_id: {sha256: <case.json digest>}}`. A validated production release additionally pins the index hash inside the versioned evaluator contract.
+Use the shell variables from the [quickstart](PARTICIPANT_QUICKSTART.md) after declaring your entry and selecting a test case. Use a separate support directory for each split and scope. These commands specify the HLPW6 release source explicitly:
 
-Each case uses schema `hlpw6-native-case-support-v1` with:
+```sh
+source_url=https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4/releases/download/hiliftaeroml-compact-profiles-v3
+hlpw6-aiml fetch-data "$entry" "$data" --case "$case_id" --dry-run
+hlpw6-aiml fetch-support "$entry" "$support" --data "$data" --source "$source_url" --case "$case_id" --dry-run
+```
 
-- `case_id` and `reference`: `q_inf`, `q_ref`, `u_inf`, `area_ref`, `chord_ref`, `aoa_degrees`, and three-component `moment_reference`. Units must match the audited native reference recipe, including coordinates in inches and the correct dimensional field scales.
-- `surface`: `raw_point_ids`, nondimensional `pressure`, nondimensional `wall_shear`, float32 `weights`, physical `points`, polygon `connectivity` and `offsets`. Raw IDs are sorted, contiguous, zero-based and cover the entire boundary; connectivity indexes this exact point order. Polygon offsets include the initial zero and final connectivity length.
-- Optional `volume` for full-scope support: sorted valid raw `raw_point_ids`, nondimensional `pressure`, nondimensional vector `velocity`. These arrays exclude the frozen zero-pressure rows without renumbering original IDs.
-- Optional `region_ids` per submitted domain: uint8 codes 0–3 from the frozen normalized-coordinate definitions in `contract/regional-diagnostics.json`. If regions are supplied, include all submitted fields and all cases.
-- `profiles`: `{path, sha256}` for the authoritative compact support NPZ accepted by the retained reference implementation. This is float64 scoring support with physical graph/arc-length/line weights, not the dashboard's display copy.
-- `cp_stencil` and (for full scope) `velocity_stencil`: CSR-like `raw_point_ids`, `weights`, `offsets` mapping complete native point fields to exactly the retained Cp nodes or valid velocity station rows. Preserve native branch ordering and interpolation; do not create stencils by nearest-neighbour substitution. Velocity stencils interpolate the vector before its magnitude is taken.
+Review the sizes before repeating the commands without `--dry-run`, in order. `fetch-data` stages the pinned native archives; skip it if you already have matching extracted VTUs. `fetch-support` reads the distribution manifest, installs the HLPW6 compact-v3 metadata and profiles, and obtains the matching stencils and dual-area weights. Its dry run reports sizes before local reuse.
 
-Every array descriptor is `{path, sha256, dtype, shape}`. Paths are relative to `case.json`'s directory; arrays are NPY files read with `allow_pickle=False`. Production files should be little-endian and use the exact published precision. Support values and predictions must use the same nondimensional basis. All descriptors and references require source audit before release activation.
+```sh
+hlpw6-aiml check-support "$entry" --support "$support" --case "$case_id"
+```
 
-## Prediction files
+For the complete entry, repeat the downloads and check without `--case "$case_id"`. `check-support` verifies inputs, including VTU sizes and hashes, without reading predictions or calculating scores. `hlpw6-aiml check-profile-support "$support/profiles" --case "$case_id"` checks compact profiles only.
 
-Predictions use `entry/cases/<case_id>/<domain>/manifest.json`, schema `hlpw6-native-predictions-v1`, `domain`, `basis: hiliftaeroml_nondimensional`, and a non-empty `chunks` list. Each chunk holds descriptors for int64 `raw_point_ids`, scalar `pressure` and vector `wall_shear` or `velocity`. The `PredictionWriter` creates this layout. The evaluator validates checksums and complete coverage, then reduces in canonical order using bounded chunks and scratch memory maps.
+## What the evaluator reads
 
-## Synthetic example
+- **Split and scope:** `index.json`, `truth-bundle.json` and `recipe.json` bind the selected test set and reference recipe. The CLI derives the support identity as `<split_id>--<prediction_scope>`. The [compact-v3 binding](../contract/fluidsbench-profile-binding.json) identifies the profile manifest and distribution.
+- **Both scopes:** `cases/<case_id>/` contains `case.json`, `native-case.json`, the boundary VTU, reference CSV, float32 nodal dual areas and Cp cut stencils. The evaluator uses the pinned recipe for `p_inf`, `q_inf` and `u_inf`, and the case CSV for `q_ref`, angle, reference area, chord and moment reference.
+- **Surface and volume:** the volume VTU, `volume-zero-fill-witness.json` and velocity stencils are also required. The evaluator checks the excluded raw IDs against the original float32 `avg(P) == 0` rows, **before** normalization. A zero predicted or normalized pressure is not an exclusion.
 
-The tiny synthetic example generated by `hlpw6-aiml demo` is useful for studying the file layout. Its geometry, truth, interpolation and weights are artificial and do not establish native scientific equivalence.
+## What your checkpoint must supply
+
+Use `PredictionWriter` to write `entry/cases/<case_id>/<domain>/manifest.json` and its NPY chunks. Each chunk needs original zero-based `int64` `raw_point_ids` and finite **float32** fields in the `hiliftaeroml_nondimensional` basis:
+
+| Domain | `pressure` (N) | Vector (N × 3) | Coverage |
+|---|---|---|---|
+| `surface` | `(P - p_inf) / q_inf` | `wall_shear = tau_wall / q_inf` | Every boundary point, including zero-weight points |
+| `volume` | `(P - p_inf) / q_inf` | `velocity = U / u_inf` | Every valid volume point, without renumbering |
+
+Supply each required ID exactly once across all chunks. The evaluator checks array hashes and coverage, then uses scratch files to put predictions in native order. It derives [loads, profiles and diagnostics](SCORING.md) from those fields; do not supply sampled cuts or region labels instead.

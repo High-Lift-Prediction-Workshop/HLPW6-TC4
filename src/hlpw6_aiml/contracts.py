@@ -8,7 +8,7 @@ from typing import Any
 
 from .jsonio import canonical_json_bytes, read_json, sha256_file
 
-EVALUATOR_VERSION = "hlpw6-aiml-evaluator-v0.2.0"
+EVALUATOR_VERSION = "hlpw6-aiml-evaluator-v0.3.0"
 DATASET_REPOSITORY = "nvidia/HiLiftAeroML"
 DATASET_REVISION = "bbec30bcfc6103309c1375c5228b3ad0a586bfaf"
 ARCHIVE_REVISION = "1c266d3869bc2968ff97d2107c9c3919be03ed32"

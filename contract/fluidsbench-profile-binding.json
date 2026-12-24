@@ -1,9 +1,8 @@
 {
-  "repository": "FluidsBench/fluidsbench-submission",
-  "revision": "18719a3ee1203b4141da2ea61eb5e9d4da051fea",
-  "release_id": "hiliftaeroml-compact-profile-support-v2-rebuilt-candidate",
-  "manifest_sha256": "59bf08329653adb27c744d74aba5ccb654443a32021b6f7f0e056c2c8a6c14d6",
-  "profile_truth_manifest_sha256": "96486ce3e0a7e0eb45dfcd86b75c9b30f3f51b55453c9a8437989d013605a8ad",
+  "release_id": "hlpw6-compact-profiles-v3",
+  "manifest_sha256": "69b83bb89506d88ca18cb002f57bb9e48d087e61c267c6885b83840e567ca1d9",
+  "distribution_sha256": "a85708e5e388b5fe2ee19797408a4673888cf805e283e0f47435b53fdd659ba6",
+  "recipe_sha256": "4d0c47c1ee308a3b7375c7f721e94bcc70abaffd7d1f046efa12e0de3e5eeee3",
   "case_count": 1355,
   "case_set_count": 8
 }

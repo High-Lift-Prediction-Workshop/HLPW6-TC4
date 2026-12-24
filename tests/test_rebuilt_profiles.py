@@ -36,7 +36,12 @@ def test_rebuilt_profile_binding_and_rescoring(tmp_path, monkeypatch):
     record = root / "cases" / f"{case_id}.json"
     write_json(
         record,
-        {"case_id": case_id, "support": descriptor(root, profile), **compact_case_metadata(arrays)},
+        {
+            "case_id": case_id,
+            "support": descriptor(root, profile),
+            "source_artifact_sha256": {"cp_stencil_payload": "1" * 64, "reference_csv": "2" * 64},
+            **compact_case_metadata(arrays),
+        },
     )
     index = root / "index.json"
     write_json(
@@ -75,6 +80,11 @@ def test_rebuilt_profile_binding_and_rescoring(tmp_path, monkeypatch):
 
     release = rebuilt_profiles.RebuiltProfiles(root)
     support, _ = release.case(case_id)
+    verified, _ = release.case(case_id, expected_sources={"cp_stencil_payload": "1" * 64})
+    np.testing.assert_array_equal(support["cp_truth"], verified["cp_truth"])
+    for key in ("cp_stencil_payload", "reference_csv"):
+        with pytest.raises(ContractError, match="compact profile source artifact pins differ"):
+            release.case(case_id, expected_sources={key: "f" * 64})
     for scope in ("surface_only", "surface_and_volume"):
         speed = support["velocity_truth_speed_over_uinf"] if scope == "surface_and_volume" else None
         payload, metadata, scores = encode_profiles(support["cp_truth"], speed, support, scope)

@@ -16,6 +16,11 @@
   ],
   "numerical_reference_files": [
     {
+      "path": "reference/native_vtu_memmap.py",
+      "sha256": "579dcad6eded54e72e7057deb3185c77ef90c6891a2af4b277822c70e687da75",
+      "source": "HiLiftAeroML native VTU reader (recipes/src/native_vtu_memmap.py)"
+    },
+    {
       "path": "reference/exact_moment_audit.py",
       "sha256": "9a8c81a9c30f73d531198709c2de1d93f682290acb27a47ba77607d107441773"
     },

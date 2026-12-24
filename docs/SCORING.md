@@ -1,10 +1,10 @@
 # Scoring reference
 
-The evaluation **contract** is the versioned set of scoring definitions, splits and support identities in [`contract/`](../contract/). Each output binds its full hash. [`scoring.json`](../contract/scoring.json) records the exact metric IDs, equations, units, directions, aggregation and weighting rules.
+The [TC4 pilot](RELEASE_STATUS.md) scores checkpoint predictions locally against the [native HiLiftAeroML reference](NATIVE_SUPPORT.md). A split score requires every test case in the declared split and every required point in the declared scope. A single-case evaluation is a diagnostic, not a split score.
 
 ## Score components
 
-Weights remain fixed at 50% fields, 25% forces and 25% profiles:
+The [scoring contract](../contract/scoring.json) assigns 50% to fields, 25% to forces and 25% to profiles. Apply each transform to the **split metric**, multiply by 100, then sum using the weights below. Field errors are percentages. Raw R² can be negative; only the score transform clips it to [0, 1].
 
 | Component | Weight | Transform |
 |---|---:|---|
@@ -17,19 +17,12 @@ Weights remain fixed at 50% fields, 25% forces and 25% profiles:
 | Velocity profile R² | 15% | clamp to [0,1] |
 | Cp cut R² | 10% | clamp to [0,1] |
 
-Each transformed component is multiplied by 100 before weighting. Missing volume metrics are `null` and display as **Not submitted**; their weighted contribution is zero. There is no renormalization: the surface-only maximum is **60/100**, and the surface-plus-volume maximum is **100/100**. Exact pitching moment, dimensional errors, equal-entity surface errors and regional diagnostics provide extra information with no additional score weight.
+For `surface_only`, volume field metrics and velocity profile R² are `null` (not submitted). Those components earn zero points; the other weights do not change. The maximum is **60/100** for `surface_only` and **100/100** for `surface_and_volume`. Missing required predictions fail evaluation rather than receiving zero points.
 
-## Reduction and physical support
+## From native points to split metrics
 
-Compute field errors over each complete case, then average cases equally:
+- **Fields:** Sum weighted squared errors and weighted squared reference values over each complete case in float64, then compute `100 × sqrt(sum_squared_error / sum_squared_reference)`. Average case errors equally, not chunk errors. Surface fields use published float32 nodal dual areas; valid volume points have equal weight. Vectors use all three components with one weight per point.
+- **Forces:** Integrate predicted and reference pressure and wall shear over the same ordered fan triangulation of the boundary. Loads use the `q_inf / q_ref` conversion and case reference geometry and angle. Compute Cd and Cl R² separately **across cases**, not as averages of case scores.
+- **Profiles:** Compute R² per case using the compact predictions, then average cases equally. Cp cuts use decoded values quantized in steps of 1/1024. Arc-length integration keeps disconnected branches separate and centers the reference per physical graph. For velocity, interpolate the vector before taking its magnitude. Score float32 normalized speeds with line-length weights and station-specific centering at B.2, B.3, C.1, C.2 and C.3, excluding invalid rows.
 
-- Reduce additive statistics across the full case before computing its errors.
-- Surface primary fields use published float32 nodal dual-area weights; volume primary fields weight valid points equally.
-- Vector relative L2 uses the three-component squared norm with one nodal weight. Dimensional vector MAE/RMSE reduce per scalar component.
-- Loads use exact ordered-fan integration, per-case reference values and the published sign and angle conventions.
-- Cp profiles retain physical graphs and disconnected branches. Velocity profiles preserve all five stations and their gaps.
-- Score the compact representation after decoding, so compression and displayed predictions agree.
-
-Native points are points on the original CFD mesh. **Scoring support** contains the reference arrays, weights, geometry and interpolation data used by the evaluator. The [support specification](NATIVE_SUPPORT.md) defines their exact format; dashboard plotting data cannot replace them.
-
-Return to the [participant workflow](PARTICIPANT_GUIDE.md).
+Relative L1, dimensional MAE/RMSE, equal-point surface errors, coefficient MAEs (including exact degree-two pitching moment integration) and regional diagnostics carry no extra weight. Dimensional vector errors are per scalar component. Regions are coordinate-based approximations, not aircraft component labels or wall distances.

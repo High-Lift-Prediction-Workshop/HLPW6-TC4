@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,7 @@ from .reference.compact_profiles import compact_case_metadata, load_compact_supp
 
 
 class RebuiltProfiles:
-    """Read the private output of the pinned FluidsBench compact-v2 importer."""
+    """Legacy compact-v2 reader and shared per-case profile checks."""
 
     def __init__(self, root: Path):
         self.root = root.resolve()
@@ -57,10 +58,18 @@ class RebuiltProfiles:
             raise ContractError(f"missing, unsafe or modified rebuilt profile artifact: {expected}")
         return path
 
-    def case(self, case_id: str) -> tuple[dict[str, np.ndarray], str]:
+    def case(
+        self, case_id: str, *, expected_sources: Mapping[str, str] | None = None
+    ) -> tuple[dict[str, np.ndarray], str]:
         record = read_json(self._artifact(self.records[case_id], f"cases/{case_id}.json"))
         if record["case_id"] != case_id:
             raise ContractError("rebuilt profile case record identity differs")
+        if expected_sources is not None:
+            actual = record.get("source_artifact_sha256")
+            if not isinstance(actual, dict) or any(
+                actual.get(k) != v for k, v in expected_sources.items()
+            ):
+                raise ContractError("rebuilt compact profile source artifact pins differ")
         path = self._artifact(record["support"], f"artifacts/{case_id}/compact-profile-support.npz")
         support, digest = load_compact_support_npz(path)
         metadata = compact_case_metadata(support)
