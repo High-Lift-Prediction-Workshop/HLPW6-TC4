@@ -7,7 +7,7 @@ Use your own model to predict the full test set for **one of the 14 official spl
 Use Python 3.12 in a POSIX shell. No PhysicsNeMo, VTK or GPU is required for the participant tools. If you installed from the README, continue at step 2.
 
 ```sh
-git clone --branch tc4-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
+git clone https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
 cd HLPW6-TC4
 python3.12 -m venv .venv
 . .venv/bin/activate

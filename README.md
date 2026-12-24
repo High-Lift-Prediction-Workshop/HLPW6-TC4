@@ -11,12 +11,12 @@ The [public checkpoint pilot](docs/RELEASE_STATUS.md) covers **all 14 official s
 
 Forces and profiles come from your fields. Missing volume metrics display **Not submitted** and contribute zero; the remaining weights do not increase. See [scoring](docs/SCORING.md).
 
-## Install from `tc4-pilot`
+## Install
 
 Use Python 3.12 and pip. The participant tools need no PhysicsNeMo, VTK or GPU. Keep the checkout for the export script and example.
 
 ```sh
-git clone --branch tc4-pilot https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
+git clone https://github.com/High-Lift-Prediction-Workshop/HLPW6-TC4.git
 cd HLPW6-TC4
 python3.12 -m venv .venv
 . .venv/bin/activate
