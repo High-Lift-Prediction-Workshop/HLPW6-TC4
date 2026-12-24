@@ -37,3 +37,6 @@ extend-exclude = ["src/hlpw6_aiml/reference"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
 ignore = ["E501"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/dashboard"]
