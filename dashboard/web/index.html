@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local HLPW6 AI/ML results and CFD profiles for participants and organisers.">
+  <title>HLPW6 AI/ML · Local results</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/chart.umd.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark">6</span><div><strong>HLPW6 <span>AI/ML</span></strong><p>High-Lift Prediction Workshop</p></div></div>
+    <div class="privacy"><span class="dot"></span> Local dashboard</div>
+  </header>
+  <main class="workspace">
+    <div class="page-title"><div><p class="eyebrow">HILIFTAEROML</p><h1>Local results</h1></div><div class="actions"><a class="button secondary" href="/api/exports/submissions.csv">Export CSV</a><a class="button secondary" href="/api/exports/submissions.json">Export JSON</a></div></div>
+    <section id="drop-zone" class="import-bar" aria-label="Import a submission locally" aria-busy="false">
+      <div>
+        <strong>Import a submission ZIP</strong>
+        <p id="import-help">Checking import availability…</p>
+        <p id="reference-help">When you import a ZIP or browse CFD profiles, the dashboard automatically downloads and verifies compact reference files as needed. Your ZIP stays on this computer. Nothing is submitted to the workshop.</p>
+      </div>
+      <button id="choose-package" class="button primary" type="button" disabled aria-describedby="import-help reference-help">Choose submission ZIP</button><input id="package-file" type="file" accept=".zip,application/zip" disabled hidden>
+    </section>
+    <div class="feedback">
+      <p id="status" class="status" role="status">Loading local results…</p>
+      <button id="status-retry" type="button" class="retry" hidden>Retry</button>
+    </div>
+    <section class="filters" aria-label="Result filters">
+      <label>Evaluation split<select id="split-filter"><option value="">All splits</option></select></label>
+      <label>Prediction scope<select id="scope-filter"><option value="">Both scopes</option><option value="surface_only">Surface only</option><option value="surface_and_volume">Surface + volume</option></select></label>
+      <label class="search-label">Find a method<input type="search" id="search" placeholder="Method or submission ID"></label>
+      <label class="check"><input id="latest-only" type="checkbox" checked> Latest revisions</label>
+    </section>
+    <div class="summary"><span><strong id="result-count">0</strong> results</span><span><strong id="selected-count">0</strong> selected for comparison</span><span>Fields <b>50%</b> · Forces <b>25%</b> · Profiles <b>25%</b></span></div>
+    <nav class="tabs" aria-label="Review views"><button class="active" data-view="submissions" aria-current="page">Results</button><button data-view="comparison">Compare metrics</button><button data-view="profiles">Cp &amp; velocity profiles</button><button data-view="regions">Regional diagnostics</button></nav>
+    <section id="view-submissions" class="view">
+      <div class="table-scroll"><table><thead><tr><th><span class="sr-only">Compare</span></th><th>Rank</th><th>Method / submission</th><th>Split</th><th>Scope</th><th class="number">Overall</th><th class="number">Fields</th><th class="number">Forces</th><th class="number">Profiles</th><th>Training</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="submissions-body"></tbody></table></div>
+      <div id="empty-state" class="empty"><h2>Browse CFD profiles</h2><p>Explore native CFD cases without importing a ZIP.</p><button id="browse-profiles" class="button secondary" type="button">Browse CFD profiles</button></div>
+      <p class="note">Local ranks compare visible results with the same split, case sets, evaluator version and prediction scope. Surface-only results retain the fixed weights and can earn up to 60/100; surface-and-volume results can earn up to 100/100.</p>
+    </section>
+    <section id="view-comparison" class="view" hidden>
+      <div class="section-heading"><h2>Metric comparison</h2><p>Compare up to six results with the same split, train/validation/test cases and evaluator version.</p></div>
+      <div id="comparison-message" class="empty compact">Select results in the Results tab.</div>
+      <div class="chart-grid"><div id="score-chart" class="chart"></div><div id="component-chart" class="chart"></div></div>
+      <p id="chart-note" class="note" hidden>Charts show scores from 0 to 100; higher is better. The table shows the original metrics.</p>
+      <div class="table-scroll"><table id="metric-table"></table></div>
+      <details class="reference"><summary>Metric IDs and weighting</summary><p>Primary surface errors use nodal dual-area weights; equal-entity errors weight each surface point equally. Volume errors weight valid points equally. Field errors are averaged equally across cases. Vector relative L2 uses all three components together; dimensional MAE (mean absolute error) and RMSE (root mean squared error) are per scalar component. Missing volume metrics display “Not submitted” and earn zero points.</p><div class="table-scroll"><table id="metric-definitions"></table></div></details>
+    </section>
+    <section id="view-profiles" class="view" hidden>
+      <div class="section-heading"><h2>Prediction profiles</h2><p>Cp cuts A–J and velocity stations B.2, B.3, C.1, C.2 and C.3.</p></div>
+      <div class="filters profile-controls"><label>Case<select id="profile-case"></select></label><label>Profile<select id="profile-panel"><option value="cp">Surface Cp</option><option value="velocity">Volume velocity</option></select></label><label>Station<select id="profile-station"></select></label><button class="button secondary" id="export-profile" disabled>Export plotted data</button></div>
+      <div class="feedback">
+        <p id="profile-message" class="note" role="status"></p>
+        <button id="profile-retry" type="button" class="retry" hidden>Retry</button>
+      </div>
+      <div id="profile-chart" class="chart large"></div>
+      <p class="note">Native CFD is black. Gaps between Cp branches and unsupported velocity intervals are preserved.</p>
+    </section>
+    <section id="view-regions" class="view" hidden>
+      <div class="section-heading"><h2>Regional field diagnostics</h2><p>Errors by fixed geometric region. These diagnostics do not affect the score.</p></div>
+      <div class="filters">
+        <label>Field<select id="region-field">
+          <option value="surface_pressure">Surface pressure</option>
+          <option value="surface_wall_shear">Surface wall shear</option>
+          <option value="volume_pressure">Volume pressure</option>
+          <option value="volume_velocity">Volume velocity</option>
+        </select></label>
+        <label>View<select id="region-metric">
+          <option value="case_mean_whole_support_normalized_rmse_percent">Mean regional RMSE / whole-field truth RMS (%)</option>
+          <option value="error_share_percent">Share of total squared error (%)</option>
+          <option value="pooled_relative_l2_percent">Pooled regional relative L2 error (%)</option>
+          <option value="case_mean_relative_l2_percent">Mean-case regional relative L2 error (%)</option>
+        </select></label>
+      </div>
+      <div class="feedback">
+        <p id="region-message" class="note" role="status"></p>
+        <button id="region-retry" type="button" class="retry" hidden>Retry</button>
+      </div>
+      <div id="region-chart" class="chart large"></div>
+      <div class="table-scroll"><table id="region-table"></table></div>
+      <details class="reference"><summary>Region definitions</summary>
+        <p>These regions are geometric proxies, not CAD parts or flow features. Boundaries can differ even when surface labels match. Compare only results with the same regional definition.</p>
+        <div id="region-definitions"></div>
+      </details>
+      <details class="reference"><summary>Regional metric definitions</summary>
+        <dl>
+          <dt>Mean regional RMSE / whole-field truth RMS</dt><dd>Divide each case’s regional RMSE by that case’s whole-field truth RMS, then average equally over cases with positive region weight and whole-field truth energy.</dd>
+          <dt>Share of total squared error</dt><dd>The region’s pooled squared error divided by the whole-field pooled squared error; zero if total error is zero. This shows where error occurs, not how large it is.</dd>
+          <dt>Pooled regional relative L2 error</dt><dd>Pool regional error and truth squared sums across cases, then take the square root of their ratio.</dd>
+          <dt>Mean-case regional relative L2 error</dt><dd>Compute the regional relative L2 error in each case, then average cases with positive regional truth energy.</dd>
+        </dl>
+        <p>All four are percentages. Surface errors use nodal dual-area weights; valid volume points have equal weight. Ratios without a valid denominator display “Undefined” and have no bar.</p>
+      </details>
+    </section>
+  </main>
+  <footer><span>HLPW6 · AI/ML Technical Working Group</span><span id="evaluator-version"></span></footer>
+</body>
+</html>

@@ -32,4 +32,16 @@ hlpw6-aiml list-splits
 
 Want to check the installation without downloading CFD data? Try the [offline smoke check](docs/PARTICIPANT_GUIDE.md#offline-smoke-check).
 
+## Optional local dashboard
+
+[Browse CFD profiles or compare verified ZIPs](dashboard/README.md) on your own computer. From the repository root in a separate terminal:
+
+```sh
+cd dashboard
+uv sync
+uv run hlpw6-dashboard
+```
+
+Open [http://localhost:8080](http://localhost:8080). Importing a ZIP does not submit it. The dashboard is not needed for scoring or submission.
+
 Code: Apache-2.0. HiLiftAeroML data: CC BY 4.0. See [NOTICE](NOTICE) and [UPSTREAM.json](UPSTREAM.json) for attribution.

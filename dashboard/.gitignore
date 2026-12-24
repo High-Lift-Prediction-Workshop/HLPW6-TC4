@@ -1,0 +1,12 @@
+*.zip
+*.zip.sha256
+*.sqlite*
+*.db*
+*.csv
+hlpw6-submissions.json
+.runtime/
+runtime/
+cache/
+.uploads/
+trash/
+packages/
