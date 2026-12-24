@@ -92,6 +92,8 @@ def test_import_both_scopes_persistence_exports_and_recoverable_delete(tmp_path,
             assert row["is_latest"] and row["has_regional_diagnostics"]
             assert client.get(f"/api/submissions/{ids[-1]}/package").content == path.read_bytes()
             report = client.get(f"/api/submissions/{ids[-1]}/regional-diagnostics").json()
+            assert report["schema"] == "hlpw6-aiml-regional-aggregate-v1"
+            assert report["schema"] in client.get("/api/config").json()["regional_reports"]
             assert len(report["fields"]) == (2 if row["prediction_scope"] == "surface_only" else 4)
         assert upload(client, packages[0]).status_code == 409
         rows = client.get("/api/submissions").json()["submissions"]
@@ -137,7 +139,7 @@ def v3_case():
         "velocity_requested_xyz_in": np.column_stack((z * 0, z * 0, z)),
         "velocity_valid_mask": z % 3 != 1,
         "velocity_station_row_offsets": np.arange(0, z.size + 1, 3, dtype=np.int32),
-        "velocity_truth_speed_over_uinf": z / 16,
+        "velocity_truth_speed_over_uinf": (z / 16).astype(np.float32),
     }
 
 

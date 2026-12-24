@@ -17,7 +17,7 @@ function dashboard() {
   const context = vm.createContext({
     document: {getElementById: element, querySelectorAll: () => [], createElement: () => ({})},
     FormData: class { append(name, file) { this[name] = file; } },
-    Chart: class { destroy() {} },
+    Chart: class { constructor(canvas, config) { this.data = config.data; } destroy() {} },
     // Hold initial loading so tests can exercise view states without network or Chart.js.
     fetch: () => new Promise(() => {}),
   });
@@ -141,11 +141,15 @@ test("changing cases clears old plots and CSV, ignores late errors and retries t
   run('state.view = "profiles"; state.selected.clear(); bindControls(); status("Import in progress");');
   element("profile-panel").value = "cp";
   element("profile-station").value = "A";
-  const truth = {series:[{panel:"cp", station:"A", truth:[1, 2], coordinate:[0, 1]}]};
+  const truth = {series:[{panel:"cp", station:"A", truth:[1, 2, null, 3], coordinate:[2, 1, null, 4]}]};
   context.fetch = async () => response(truth);
   element("profile-case").value = "first";
   await context.renderProfile();
   assert.equal(element("export-profile").disabled, false);
+  const dataset = run('state.charts["profile-chart"].data.datasets[0]');
+  assert.notEqual(dataset.parsing, false);
+  assert.equal(dataset.spanGaps, false);
+  assert.deepEqual(Array.from(dataset.data, point => point.x), [2, 1, null, 4]);
   assert.ok(run('state.charts["profile-chart"]'));
 
   let finish;

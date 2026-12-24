@@ -246,6 +246,8 @@ class DashboardStore:
     def profile_payload(self, import_id: str, case_id: str) -> tuple[bytes, dict[str, Any], str]:
         row = self._database_row(import_id)
         result = json.loads(row["result_json"])
+        if result["evaluation_kind"] == "demonstration":
+            raise StorageError("demonstrations cannot overlay native CFD")
         if case_id not in result["split"]["test_case_ids"]:
             raise StorageError("case is not part of this submission's test split")
         index = json.loads(row["profile_index_json"])
@@ -268,7 +270,9 @@ class DashboardStore:
             raise StorageError("stored regional field diagnostics are unavailable") from error
         if (
             not isinstance(document, dict)
-            or document.get("schema") != "hlpw6-aiml-regional-aggregate-v2"
+            or document.get("schema") not in {
+                "hlpw6-aiml-regional-aggregate-v1", "hlpw6-aiml-regional-aggregate-v2"
+            }
         ):
             raise StorageError("stored regional field diagnostics have an unexpected schema")
         return document

@@ -49,6 +49,15 @@ def _native_import_enabled() -> bool:
 def _regional_reports(regions: dict) -> dict:
     # The v3 profile release packages coordinate regions as aggregate v2.
     return {
+        "hlpw6-aiml-regional-aggregate-v1": {
+            "label": "Legacy regions (v1, including demos)",
+            "description": (
+                "The first volume region is a signed-distance band around the airframe, "
+                "not the coordinate envelope used for pilot predictions."
+            ),
+            "surface": regions["surface"]["region_order"],
+            "volume": regions["volume"]["region_order"],
+        },
         "hlpw6-aiml-regional-aggregate-v2": {
             "label": "Coordinate regions (v2)",
             "description": (

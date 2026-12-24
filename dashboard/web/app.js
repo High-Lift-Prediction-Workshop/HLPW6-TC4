@@ -224,7 +224,8 @@ async function loadProfile(current, message) {
   const plotted = [{name:"Native CFD",values:series.truth,color:"#172b40"}];
   results.forEach((result,i) => {const found = result.series.find((s) => s.panel === panel && s.station === station); if (found?.prediction) plotted.push({name:rows[i].method_name,values:found.prediction,color:colors[i]});});
   const velocity = panel === "velocity";
-  const datasets = plotted.map((item,i) => ({label:item.name,data:item.values.map((value,index) => velocity ? {x:value,y:series.coordinate[index]} : {x:series.coordinate[index],y:value}),borderColor:item.color,backgroundColor:item.color,borderWidth:i ? 1.5 : 2,pointRadius:0,pointHitRadius:4,spanGaps:false,tension:0,parsing:false}));
+  // Chart.js must detect non-monotonic x; Cp branches and velocity samples are not sorted.
+  const datasets = plotted.map((item,i) => ({label:item.name,data:item.values.map((value,index) => velocity ? {x:value,y:series.coordinate[index]} : {x:series.coordinate[index],y:value}),borderColor:item.color,backgroundColor:item.color,borderWidth:i ? 1.5 : 2,pointRadius:0,pointHitRadius:4,spanGaps:false,tension:0}));
   chart("profile-chart","line",{datasets},{scales:{x:{type:"linear",title:{display:true,text:velocity ? series.y_label : series.x_label}},y:{reverse:!velocity,title:{display:true,text:velocity ? series.x_label : series.y_label}}},normalized:false});
   const omitted = rows.filter((row) => velocity && row.prediction_scope === "surface_only").length;
   message.textContent = `${caseId} · ${velocity ? `Station ${station}` : `Cp row ${station}`}${omitted ? ` · ${omitted} surface-only ${omitted === 1 ? "result has" : "results have"} no velocity prediction.` : ""}${!rows.length ? (selectedRows().length ? ` · ${selectionMessage()} Showing CFD only.` : " · Select results to overlay predictions.") : ""}`;
