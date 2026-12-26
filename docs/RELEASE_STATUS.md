@@ -4,6 +4,8 @@
 
 Choose one of the [14 official splits](../contract/splits/) and either `surface_only` or `surface_and_volume`. Run inference with your model and score the predictions locally against the native HiLiftAeroML CFD reference.
 
+**Compute reporting is mandatory for both scopes.** Use the 0.4.0 tools or later. [Add training and inference compute](COMPUTE.md) before packaging. Older scored directories can be reused with matching measurements. Older ZIPs without compute need repackaging. Scoring weights and native support are unchanged.
+
 ## What has been checked
 
 - The scoring support covers 1,355 distinct cases across the official splits. Some splits share a test set but have different training lists.

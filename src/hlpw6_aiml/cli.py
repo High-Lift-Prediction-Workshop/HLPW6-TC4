@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from .compute import compute_summary, init_compute, read_compute
 from .contracts import EVALUATOR_VERSION, SCOPES, official_splits, require_native_release
 from .entry import init_entry, load_entry
 from .evaluation import _entry_inputs, evaluate_case, evaluate_entry, evaluate_native_case
@@ -138,7 +139,11 @@ def main(argv: list[str] | None = None) -> int:
     native.add_argument("--explicit-recipe-sha256", help="SHA-256 pin of --explicit-recipe")
     native.add_argument("--output", type=Path, required=True)
     native.add_argument("--scratch", type=Path)
-    package = sub.add_parser("package", help="Build and verify a submission ZIP")
+    form = sub.add_parser("init-compute", help="Create the required compute.json in a scored directory")
+    form.add_argument("result", type=Path)
+    check = sub.add_parser("check-compute", help="Validate compute.json and show full-split rates")
+    check.add_argument("result", type=Path)
+    package = sub.add_parser("package", help="Build and verify a submission ZIP including compute.json")
     package.add_argument("result", type=Path)
     package.add_argument("--output", type=Path, required=True)
     package.add_argument("--allow-demonstration", action="store_true")
@@ -285,6 +290,11 @@ def main(argv: list[str] | None = None) -> int:
             for case_id in cases:
                 rebuilt.case(case_id)
             result = {"manifest_sha256": rebuilt.manifest_sha256, "cases_checked": len(cases)}
+        elif args.command == "init-compute":
+            result = init_compute(args.result)
+        elif args.command == "check-compute":
+            record = read_compute(args.result, load_entry(args.result))
+            result = {"valid": True, "compute": compute_summary(record)}
         elif args.command == "package":
             result = package_result(
                 args.result, args.output, allow_demonstration=args.allow_demonstration, rebuilt=rebuilt
@@ -297,6 +307,7 @@ def main(argv: list[str] | None = None) -> int:
                 "size_bytes": verified.size_bytes,
                 "prediction_scope": verified.result["prediction_scope"],
                 "evaluation_kind": verified.result["evaluation_kind"],
+                "compute": compute_summary(verified.compute) if verified.compute else None,
             }
         elif args.command == "report":
             from .participant_report import write_report

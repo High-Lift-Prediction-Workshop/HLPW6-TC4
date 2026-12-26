@@ -5,6 +5,8 @@ Please send your results as soon as possible and **no later than 7 January 2027*
 
 [Dataset](https://huggingface.co/datasets/nvidia/HiLiftAeroML) · [Submission quickstart](docs/PARTICIPANT_QUICKSTART.md) · [Local dashboard](dashboard/README.md) · [Evaluation status](docs/RELEASE_STATUS.md)
 
+**Training and inference compute reporting is mandatory for both scopes.** [Record your hardware, training cost and full-split inference time](docs/COMPUTE.md) as you work. Compute is reported separately from accuracy. If you already have a scored result, [update your tools and add the record](docs/COMPUTE.md#already-have-results).
+
 Run your model on **one of the 14 official splits** that matches your training. Score every test case locally against the native HiLiftAeroML CFD reference. Choose either scope below.
 
 | Prediction scope | Required native fields | Maximum score |
@@ -30,7 +32,7 @@ hlpw6-aiml list-splits
 ## Submit a result
 
 1. **[Follow the participant quickstart](docs/PARTICIPANT_QUICKSTART.md#2-declare-an-entry)** to declare your entry, reuse or download test data and install scoring support.
-2. Run your own inference. Use [the inference example](examples/export_inference.py) or export [prediction chunks](docs/PREDICTION_FORMAT.md) with `python scripts/export_predictions.py`. Check one case, score the full split and review the local report.
+2. Time the full inference run. Use [the inference example](examples/export_inference.py) or export [prediction chunks](docs/PREDICTION_FORMAT.md) with `python scripts/export_predictions.py`. Check one case, then score the full split. Complete [`compute.json`](docs/COMPUTE.md#add-the-record-after-scoring) and review the local report.
 3. **[Package the result and verify the ZIP and checksum](docs/SUBMISSION.md)**. You can also check the ZIP in the local dashboard below.
 4. Email only `submission.zip` and `submission.zip.sha256` directly to [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk). Keep your checkpoint, full predictions and HTML report local.
 

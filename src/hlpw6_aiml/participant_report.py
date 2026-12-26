@@ -191,7 +191,7 @@ def _regions(root: Path, result: dict) -> str:
     return "".join(parts)
 
 
-def _base_report(result: dict, case: dict, count: int) -> str:
+def _base_report(result: dict, case: dict, count: int, source: Path) -> str:
     # The original writer accepts only a directory. Project just its case input, not
     # the split metrics, so it never materializes a large all-case HTML document.
     with TemporaryDirectory() as directory:
@@ -199,6 +199,10 @@ def _base_report(result: dict, case: dict, count: int) -> str:
         # The legacy template prints maximum_score directly rather than escaping it.
         finite(result["scoring"]["maximum_score"], "maximum_score")
         write_json(root / "result.json", result)
+        if (source / "compute.json").exists():
+            from .compute import read_compute
+
+            write_json(root / "compute.json", read_compute(source, result["submission"]))
         write_json(root / "metrics/cases.json", {"cases": [case]})
         output = root / "report.html"
         report.write_report(root, output)
@@ -239,7 +243,7 @@ th,caption{{overflow-wrap:anywhere}}</style>
 <h2>Compact profiles · {escape(case_id)}</h2>
 <p>Profiles and case results show one case. The score, split results and regional statistics cover the full split.</p>
 {plots}{_regions(root, result)}"""
-    document = _base_report(result, case, len(cases))
+    document = _base_report(result, case, len(cases), root)
     marker = "<h2>Split results</h2>"
     if marker not in document:
         raise ContractError("missing split results section in base report")

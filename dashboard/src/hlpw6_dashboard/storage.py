@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from hlpw6_aiml.compute import compute_summary
 from hlpw6_aiml.jsonio import canonical_json_bytes, read_json_bytes
 from hlpw6_aiml.packaging import VerifiedPackage
 from hlpw6_aiml.scores import displayed_score
@@ -56,6 +57,7 @@ class DashboardStore:
 
     def _initialize(self) -> None:
         with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS submissions (
@@ -80,9 +82,10 @@ class DashboardStore:
                 )
                 """
             )
-            connection.execute(
-                "CREATE INDEX IF NOT EXISTS submissions_split ON submissions(split_id)"
-            )
+            columns = connection.execute("PRAGMA table_info(submissions)").fetchall()
+            if "compute_json" not in {column["name"] for column in columns}:
+                connection.execute("ALTER TABLE submissions ADD COLUMN compute_json TEXT")
+            connection.execute("CREATE INDEX IF NOT EXISTS submissions_split ON submissions(split_id)")
             connection.execute(
                 """
                 CREATE INDEX IF NOT EXISTS submissions_identity
@@ -123,8 +126,9 @@ class DashboardStore:
                         import_id, package_sha256, submission_id, method_name, contact_email,
                         split_id, split_official, train_case_count, validation_case_count,
                         test_case_count, evaluator_version, imported_at, source_filename,
-                        size_bytes, entry_count, zip_filename, result_json, profile_index_json
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        size_bytes, entry_count, zip_filename, result_json, profile_index_json,
+                        compute_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         import_id,
@@ -145,6 +149,7 @@ class DashboardStore:
                         destination.name,
                         canonical_json_bytes(result).decode("utf-8"),
                         canonical_json_bytes(verified.profile_index).decode("utf-8"),
+                        canonical_json_bytes(verified.compute).decode("utf-8") if verified.compute else None,
                     ),
                 )
             except BaseException:
@@ -156,7 +161,10 @@ class DashboardStore:
     def _row(row: sqlite3.Row, *, latest_keys: set[tuple[str, ...]]) -> dict[str, Any]:
         result = json.loads(row["result_json"])
         submission = result["submission"]
+        compute = json.loads(row["compute_json"]) if row["compute_json"] else None
         return {
+            "compute": compute,
+            "compute_summary": compute_summary(compute) if compute else None,
             "import_id": row["import_id"],
             "package_sha256": row["package_sha256"],
             "submission_id": row["submission_id"],

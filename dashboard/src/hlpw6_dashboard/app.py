@@ -228,14 +228,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "imported_at",
             "package_sha256",
             *metric_ids,
+            "inference_hardware", "inference_devices_per_job", "inference_max_devices",
+            "inference_precision", "inference_wall_seconds", "inference_device_seconds",
+            "includes_preprocessing", "includes_mapping", "cases_per_second",
+            "seconds_per_case", "device_seconds_per_case", "peak_device_memory_bytes",
+            "total_parameter_count", "training_hardware", "training_device_hours",
+            "training_basis", "training_scope",
         ]
         output = io.StringIO(newline="")
         writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()
         for row in rows:
-            writer.writerow(
-                {key: csv_value(value) for key, value in {**row, **row["metric_values"]}.items()}
-            )
+            values = {**row, **row["metric_values"], **(row["compute_summary"] or {})}
+            writer.writerow({key: csv_value(values.get(key)) for key in columns})
         return Response(
             output.getvalue(),
             media_type="text/csv; charset=utf-8",

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .archive import deterministic_zip, verify_manifest
+from .compute import MAX_COMPUTE_BYTES, MISSING, read_compute, validate_compute
 from .contracts import (
     EVALUATOR_VERSION,
     ContractError,
@@ -212,6 +213,7 @@ class VerifiedPackage:
     entry_count: int
     result: dict[str, Any]
     profile_index: dict[str, Any]
+    compute: dict[str, Any] | None = None
 
 
 def _same_numbers(left: dict[str, Any], right: dict[str, Any], label: str) -> None:
@@ -253,6 +255,14 @@ def verify_package(
                 raise ContractError("unknown evaluation kind")
             if result["evaluation_kind"] == "demonstration" and not allow_demonstration:
                 raise ContractError("demonstration packages are not workshop submissions")
+            compute = None
+            if "compute.json" in members:
+                if members["compute.json"].file_size > MAX_COMPUTE_BYTES:
+                    raise ContractError("compute.json exceeds 128 KiB")
+                compute = validate_compute(read_json_bytes(archive.read("compute.json")), entry)
+                required.add("compute.json")
+            elif result["evaluation_kind"] == "native_predictions":
+                raise ContractError(MISSING)
             pins = None
             if result["evaluation_kind"] == "native_predictions":
                 release = require_native_release()
@@ -360,7 +370,7 @@ def verify_package(
                     "package contains undeclared files or raw prediction/support data"
                 )
             return VerifiedPackage(
-                source, sha256_file(source), source.stat().st_size, len(members), result, index
+                source, sha256_file(source), source.stat().st_size, len(members), result, index, compute
             )
     except (
         ValueError,
@@ -388,10 +398,11 @@ def package_result(
         "profiles/index.json",
         *[row["path"] for row in index["cases"]],
     ]
-    if (
-        read_json(root / "result.json").get("evaluation_kind") == "native_predictions"
-        and "support_index_sha256_map" in require_native_release()
-    ):
+    native = read_json(root / "result.json").get("evaluation_kind") == "native_predictions"
+    if native or (root / "compute.json").exists():
+        read_compute(root, validate_entry(read_json(root / "entry.json")))
+        paths.append("compute.json")
+    if native and "support_index_sha256_map" in require_native_release():
         paths.extend(_RELEASE_DOCUMENTS)
     elif (root / "regional-diagnostics.json").is_file():
         paths.append("regional-diagnostics.json")

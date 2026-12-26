@@ -2,6 +2,8 @@
 
 The [TC4 evaluator](RELEASE_STATUS.md) scores predictions locally against the [native HiLiftAeroML reference](NATIVE_SUPPORT.md). A split score requires every test case in the declared split and every required point in the declared scope. Use a single-case evaluation to check your setup.
 
+The [compute report](COMPUTE.md) is **required to submit**. Training device-hours, inference throughput and device-seconds per case appear separately. They do not change the score, its weights or the ordering of eligible results.
+
 ## Score components
 
 The [scoring contract](../contract/scoring.json) assigns 50% to fields, 25% to forces and 25% to profiles. Apply each transform to the **split metric**, multiply by 100, then sum using the weights below. Field errors are percentages. Raw R² can be negative; only the score transform clips it to [0, 1].

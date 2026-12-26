@@ -4,6 +4,8 @@
 
 Use your own model to predict the full test set for **one of the 14 official splits**. Score those predictions locally against the native [HiLiftAeroML CFD data](https://huggingface.co/datasets/nvidia/HiLiftAeroML). The example uses the 22° surface split. For the 4° example, set `split=single_aoa_4` in step 2 if it matches your training.
 
+**Before training or inference**, read the [required compute report](COMPUTE.md). Save training logs and measure the complete inference run, including all model components. Already scored? [Update your installation](COMPUTE.md#already-have-results) and go to step 7.
+
 ## 1. Install
 
 Use Python 3.12 in a POSIX shell. No PhysicsNeMo, VTK or GPU is required for the participant tools. If you installed from the README, continue at step 2.
@@ -82,7 +84,7 @@ Look for `inputs_verified`. This checks the reference inputs, not your model. Pa
 
 ## 5. Export predictions and check one case
 
-Run inference yourself. The exporter converts model outputs; it does not run a checkpoint. Following the [prediction format](PREDICTION_FORMAT.md), save nonempty, zero-padded chunks such as `outputs/<case_id>/surface-000001.npz` and, if needed, `volume-000001.npz`. Use a separate set of outputs for each model. The [inference example](../examples/export_inference.py) can also write directly to the entry; do not export the same domain twice.
+Run inference yourself. [Measure elapsed seconds and allocated device-seconds](COMPUTE.md#measure-one-complete-inference-run) for the complete split. Retain hardware, precision, preprocessing and mapping details. The exporter converts model outputs; it does not run a checkpoint. Following the [prediction format](PREDICTION_FORMAT.md), save nonempty, zero-padded chunks such as `outputs/<case_id>/surface-000001.npz` and, if needed, `volume-000001.npz`. Use a separate set of outputs for each model. The [inference example](../examples/export_inference.py) can also write directly to the entry; do not export the same domain twice.
 
 Each NPZ contains exactly three arrays: `raw_point_ids`, `pressure` and the vector for its domain. All predicted values must be finite.
 
@@ -134,7 +136,21 @@ hlpw6-aiml evaluate-entry "$entry" --support "$support" --output "$run/scored" -
 
 Only verified, completed cases are reused. If inputs change, start with a fresh output directory instead.
 
-## 7. Inspect, package and email
+## 7. Complete the mandatory compute report
+
+Use the scored directory for this result. The command creates a template once.
+
+```sh
+hlpw6-aiml init-compute "$run/scored"
+```
+
+Edit `$run/scored/compute.json` using the [compute guide and example](COMPUTE.md#add-the-record-after-scoring). Enter training hours, device-hours and their basis for each stage, or identify upstream training. Supply measured inference seconds and device-seconds for every test case together. Check the rates before packaging.
+
+```sh
+hlpw6-aiml check-compute "$run/scored"
+```
+
+## 8. Inspect, package and email
 
 ```sh
 hlpw6-aiml report "$run/scored" --support "$support" --case "$case_id" \
@@ -151,6 +167,6 @@ hlpw6-aiml verify-package "$run/submission.zip" --support "$support"
 (cd "$run" && sha256sum -c submission.zip.sha256)
 ```
 
-After [both checks pass](SUBMISSION.md), you can import `submission.zip` into the [optional local dashboard](../dashboard/README.md) to compare your predictions with CFD profiles. Importing the ZIP does not send it.
+After [both checks pass](SUBMISSION.md), you can import `submission.zip` into the [optional local dashboard](../dashboard/README.md) to check compute metrics and compare your predictions with CFD profiles. Importing the ZIP does not send it.
 
 **Email only `submission.zip` and `submission.zip.sha256`** directly to [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk) by **7 January 2027**. Keep the checkpoint, full fields and HTML report local.

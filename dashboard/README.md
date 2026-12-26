@@ -1,6 +1,6 @@
 # HLPW6 TC4 · Local results dashboard
 
-Browse HiLiftAeroML reference profiles without a submission, or import one or more `submission.zip` files to compare scores, regional errors and predicted profiles. The dashboard runs **on your own computer**. It is optional and does not submit anything to HLPW6.
+Browse HiLiftAeroML reference profiles without a submission, or import one or more `submission.zip` files to compare scores, training and inference compute, regional errors and predicted profiles. The dashboard runs **on your own computer**. It is optional and does not submit anything to HLPW6.
 
 ## Start
 
@@ -14,6 +14,12 @@ uv run hlpw6-dashboard
 ```
 
 Open **[http://localhost:8080](http://localhost:8080)**. Stop with Ctrl+C. Use `--port 8081` if the port is occupied. The server listens on `127.0.0.1` only. Use a trusted single-user computer: there is no login. Do not expose the port through a proxy or tunnel.
+
+## Required compute reporting
+
+Every submitted ZIP must include [compute.json](../docs/COMPUTE.md). Update your checkout and run `uv sync` in `dashboard/` before using older installations. Repackage older results with compute before importing them. Existing local records without compute remain visible and unranked. Demos are exempt.
+
+The **Compute** tab displays filtered results or your selection. It shows training costs and their evidence by stage, hardware, precision, measured throughput, average seconds and device-seconds per case. Expand the notes to check timing boundaries. The accuracy-versus-throughput plot requires two or more matching real results with consistent scope, cases, evaluator, hardware, device allocation and precision, including preprocessing and mapping. These self-reported numbers do not change the score. JSON includes the complete reports. CSV includes summary values and leaves missing measurements blank.
 
 ## Explore or compare
 

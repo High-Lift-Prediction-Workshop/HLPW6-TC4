@@ -8,3 +8,9 @@
 .import-bar.busy #import-help{color:var(--ink);font-weight:600}
 .feedback{display:flex;gap:12px;align-items:baseline;overflow-wrap:anywhere}
 .retry{flex:none;background:none;border:0;padding:8px 0;color:var(--blue);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#view-compute .section-heading:not(:first-child){margin-top:28px}
+#view-compute .note{margin:10px 0 16px}
+#view-compute td.method{overflow-wrap:anywhere;line-height:1.5}
+#view-compute summary{cursor:pointer;color:var(--blue);font-weight:600}
+#view-compute details p{margin:6px 0;font-size:14px}
+#compute-chart{max-height:310px}

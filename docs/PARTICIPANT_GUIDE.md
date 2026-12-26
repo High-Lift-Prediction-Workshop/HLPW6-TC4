@@ -4,6 +4,7 @@
 
 Start with the **[participant quickstart](PARTICIPANT_QUICKSTART.md)**. Choose the official split that matches your training and either `surface_only` or `surface_and_volume`. Score the complete test set locally against the native HiLiftAeroML reference.
 
+- [Required compute report for training and full-split inference](COMPUTE.md)
 - [Prediction format](PREDICTION_FORMAT.md) and [inference example](../examples/export_inference.py)
 - [Scoring and diagnostics](SCORING.md)
 - [Package, verify and email a result](SUBMISSION.md)
@@ -25,4 +26,4 @@ for scope in surface_only surface_and_volume; do
 done
 ```
 
-The synthetic examples score 60/100 for surface only and 100/100 with volume. **Do not email demo ZIPs or use demonstration flags with real data.**
+Synthetic demos are exempt from compute reporting. The synthetic examples score 60/100 for surface only and 100/100 with volume. **Do not email demo ZIPs or use demonstration flags with real data.**

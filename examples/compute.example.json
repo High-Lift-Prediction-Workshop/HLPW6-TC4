@@ -1,0 +1,34 @@
+{
+  "training": {
+    "stages": [
+      {
+        "id": "training",
+        "status": "performed_by_submitter",
+        "compute": {
+          "accelerator": {"type": "gpu", "vendor": "NVIDIA", "model": "A100 80GB"},
+          "devices_per_job": 4,
+          "max_concurrent_device_count": 4,
+          "measurement_notes": "Illustration only. Four GPUs allocated continuously for one run, estimated from the start and end timestamps.",
+          "measurement_basis": "estimated",
+          "cost_scope": "final_training",
+          "campaign_wall_time_hours": 12,
+          "aggregate_device_hours": 48
+        }
+      }
+    ]
+  },
+  "inference_compute": {
+    "accelerator": {"type": "gpu", "vendor": "NVIDIA", "model": "A100 80GB"},
+    "devices_per_job": 1,
+    "max_concurrent_device_count": 2,
+    "measurement_notes": "Illustration only. Two parallel workers allocated for 180 s and 144 s. Full inputs in host memory to complete native predictions in host memory. Setup, I/O and scoring excluded.",
+    "status": "measured",
+    "case_count": 36,
+    "campaign_wall_time_seconds": 180,
+    "aggregate_device_time_seconds": 324,
+    "includes_preprocessing": true,
+    "includes_mapping": true,
+    "execution": {"precision": "fp32"},
+    "peak_device_memory_bytes": null
+  }
+}

@@ -66,7 +66,7 @@ function compatibleSelection() {
 }
 function rankRows(rows) {
   const groups = new Map(), ranks = new Map();
-  rows.filter((r) => r.evaluation_kind !== "demonstration").forEach((row) => {
+  rows.filter((r) => r.evaluation_kind !== "demonstration" && r.compute_summary).forEach((row) => {
     const key = `${group(row)}:${row.prediction_scope}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
@@ -94,6 +94,7 @@ function renderRows() {
     selectCell.append(checkbox); tr.append(selectCell, text("td", ranks.get(row.import_id) ?? "—"));
     const method = text("td", "", "method"); method.append(text("strong", row.method_name), text("div", row.submission_id, "secondary-text"));
     if (row.evaluation_kind === "demonstration") method.append(text("span", "Demonstration · unranked", "badge demo"));
+    else if (!row.compute_summary) method.append(text("span", "Missing compute · unranked", "badge demo"));
     tr.append(method, text("td", row.split_id));
     const scope = document.createElement("td"); scope.append(text("span", scopeLabel(row.prediction_scope), `badge ${row.prediction_scope === "surface_only" ? "surface" : ""}`)); tr.append(scope);
     for (const key of ["overall_score", "field_score", "force_score", "diagnostic_score"]) tr.append(text("td", format(metricValue(row, key), 1), `number ${key === "overall_score" ? "score" : ""}`));
@@ -114,6 +115,7 @@ function renderRows() {
 function renderSelection() {
   $("selected-count").textContent = selectedRows().length;
   if (state.view === "comparison") renderComparison();
+  if (state.view === "compute") renderCompute();
   if (state.view === "profiles") { populateCases(); renderProfile(); }
   if (state.view === "regions") renderRegions();
 }
@@ -147,6 +149,88 @@ function renderMetricDefinitions() {
     body.append(tr);
   });
   $("metric-definitions").replaceChildren(head,body);
+}
+const computeNumber = value => value == null ? "—" : value.toLocaleString("en-US", {maximumSignificantDigits: 5});
+function computeMethod(row) {
+  const cell = text("td", "", "method");
+  cell.append(text("strong", row.method_name),
+    text("div", row.submission_id, "secondary-text"),
+    text("div", `${row.split_id} · ${scopeLabel(row.prediction_scope)} · ${row.test_case_count} cases`, "secondary-text"));
+  if (row.evaluation_kind === "demonstration") cell.append(text("span", "Demonstration", "badge demo"));
+  return cell;
+}
+function allocationCell(block, precision = "") {
+  const {type, vendor, model} = block.accelerator;
+  const cell = text("td", [type.toUpperCase(), vendor || "?", model || "?", precision].join(" "), "method");
+  cell.append(text("div", `${block.devices_per_job ?? "?"}/job · ${block.max_concurrent_device_count} max`, "secondary-text"));
+  return cell;
+}
+function computeNotes(title, notes) {
+  const cell = text("td", "", "method"), detail = document.createElement("details");
+  detail.append(text("summary", title), text("p", notes));
+  cell.append(detail);
+  return cell;
+}
+function computeComparable(rows) {
+  if (rows.length < 2 || selectionDifferences(rows).length) return false;
+  const keys = new Set();
+  for (const row of rows) {
+    const t = row.compute?.inference_compute;
+    if (!t || row.evaluation_kind === "demonstration" || !t.includes_preprocessing || !t.includes_mapping
+        || !t.accelerator.vendor || !t.accelerator.model || !t.devices_per_job
+        || ["unknown", "other", "mixed"].includes(t.execution.precision)) return false;
+    keys.add(JSON.stringify([row.prediction_scope, t.accelerator.type, t.accelerator.vendor,
+      t.accelerator.model, t.devices_per_job, t.max_concurrent_device_count, t.execution.precision]));
+  }
+  return keys.size === 1;
+}
+function renderCompute() {
+  const selected = selectedRows(), rows = selected.length ? selected : shownRows();
+  const inference = $("inference-body"), training = $("training-body");
+  inference.replaceChildren(); training.replaceChildren(); clearChart("compute-chart");
+  const comparable = computeComparable(rows);
+  $("compute-message").textContent = !rows.length ? "Import a result or change the filters."
+    : comparable ? "Compare throughput and accuracy. Check measurement notes before drawing conclusions."
+    : "Select matching results in Results to plot accuracy against throughput. The plot requires the same split, cases, evaluator, scope, hardware, allocation and precision, with preprocessing and mapping included.";
+  if (comparable) {
+    chart("compute-chart", "scatter", {datasets: rows.map((row, i) => ({
+      label: row.method_name, backgroundColor: colors[i % colors.length], pointRadius: 6,
+      data: [{x: row.compute_summary.cases_per_second, y: metricValue(row, "overall_score")}]
+    }))}, {scales: {x: {beginAtZero:true, title:{display:true, text:"Complete cases / second"}},
+      y: {min:0, max:100, title:{display:true, text:"Accuracy score"}}}});
+  }
+  for (const row of rows) {
+    const tr = document.createElement("tr"), c = row.compute_summary;
+    tr.append(computeMethod(row));
+    inference.append(tr);
+    if (!c) {
+      const missing = text("td", "Compute not reported · ineligible for submission", "secondary-text");
+      missing.colSpan = 9; tr.append(missing); continue;
+    }
+    const timing = row.compute.inference_compute;
+    tr.append(allocationCell(timing, c.inference_precision.toUpperCase()),
+      text("td", format(metricValue(row, "overall_score"), 1), "score number"));
+    for (const value of [c.cases_per_second, c.seconds_per_case, c.device_seconds_per_case,
+      c.inference_wall_seconds, c.inference_device_seconds, c.peak_device_memory_bytes == null ? null : c.peak_device_memory_bytes / 2**30]) {
+      tr.append(text("td", computeNumber(value), "number"));
+    }
+    const included = `Preprocessing ${c.includes_preprocessing ? "yes" : "no"} · Mapping ${c.includes_mapping ? "yes" : "no"}`;
+    tr.append(computeNotes(included, timing.measurement_notes));
+    for (const stage of row.compute.training.stages) {
+      const line = document.createElement("tr"), cost = stage.compute;
+      line.append(computeMethod(row), text("td", stage.id, "method"));
+      if (!cost) {
+        const source = text("td", `Upstream · ${stage.upstream_reference}`, "method");
+        source.colSpan = 5; line.append(source);
+      } else {
+        line.append(allocationCell(cost), text("td", computeNumber(cost.campaign_wall_time_hours), "number"),
+          text("td", computeNumber(cost.aggregate_device_hours), "number"),
+          text("td", cost.measurement_basis, cost.measurement_basis === "estimated" ? "secondary-text" : ""),
+          computeNotes(cost.cost_scope.replaceAll("_", " "), cost.measurement_notes));
+      }
+      training.append(line);
+    }
+  }
 }
 function renderComparison() {
   const rows = compatibleSelection();

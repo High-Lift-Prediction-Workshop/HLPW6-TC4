@@ -238,3 +238,39 @@ def test_private_runtime_and_offline_cache(tmp_path):
         reader.case(cid)
     with pytest.raises(ContractError, match="unknown reference case"):
         reader.case("../not-a-case")
+
+
+def test_compute_is_verified_persisted_and_exported(tmp_path):
+    import csv
+    import io
+
+    from hlpw6_aiml.compute import init_compute
+
+    root = tmp_path / "test"
+    create_demo(root, "surface_and_volume")
+    scored = root / "scored"
+    evaluate_entry(root / "entry", root / "support", scored, demonstration=True)
+    init_compute(scored)
+    path = scored / "compute.json"
+    record = read_json(path)
+    record.update(read_json(ROOT.parent / "examples" / "compute.example.json"))
+    record["inference_compute"]["case_count"] = 2
+    write_json(path, record)
+    package = root / "example.zip"
+    package_result(scored, package, allow_demonstration=True)
+    config = settings(tmp_path, allow_demonstration=True)
+    with local_client(create_app(config)) as client:
+        result = upload(client, package)
+        assert result.status_code == 201
+        assert result.json()["submission"]["compute"] == record
+    with local_client(create_app(config)) as client:
+        row = client.get("/api/exports/submissions.json").json()["submissions"][0]
+        assert row["compute"] == record
+        assert row["compute_summary"]["seconds_per_case"] == 90
+        assert row["compute_summary"]["training_basis"] == "estimated"
+        exported = client.get("/api/exports/submissions.csv")
+        csv_row = next(csv.DictReader(io.StringIO(exported.text)))
+        assert csv_row["training_device_hours"] == "48"
+        assert csv_row["inference_precision"] == "fp32"
+        assert csv_row["device_seconds_per_case"] == "162.0"
+        assert csv_row["peak_device_memory_bytes"] == ""

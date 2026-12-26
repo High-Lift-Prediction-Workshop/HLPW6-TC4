@@ -176,3 +176,31 @@ test("changing cases clears old plots and CSV, ignores late errors and retries t
   assert.equal(element("export-profile").disabled, false);
   assert.equal(element("status").textContent, "Import in progress");
 });
+
+test("compute comparison requires matching full workloads and confirmed hardware", () => {
+  const {run} = dashboard();
+  run(`for (const row of state.rows) {
+    row.compute = {inference_compute:{accelerator:{type:"gpu",vendor:"NVIDIA",model:"A100"},
+      devices_per_job:1, max_concurrent_device_count:2, execution:{precision:"fp32"},
+      includes_preprocessing:true, includes_mapping:true}};
+    row.compute_summary = {cases_per_second:1}; row.displayed_score = 60;
+  }`);
+  assert.equal(run("computeComparable(state.rows)"), false);
+  run('state.rows[1].prediction_scope = "surface_only"');
+  assert.equal(run("computeComparable(state.rows)"), true);
+  assert.equal(run("rankRows(state.rows).get('b')"), 1);
+  for (const [key, value] of [["accelerator.model", "H100"], ["accelerator.vendor", null],
+    ["devices_per_job", null], ["max_concurrent_device_count", 4], ["execution.precision", "fp16"],
+    ["includes_mapping", false], ["includes_preprocessing", false]]) {
+    const prop = "state.rows[1].compute.inference_compute." + key;
+    const old = run(prop);
+    run(prop + " = " + JSON.stringify(value));
+    assert.equal(run("computeComparable(state.rows)"), false, key);
+    run(prop + " = " + JSON.stringify(old));
+  }
+  run("state.rows[1].compute = null; state.rows[1].compute_summary = null");
+  assert.equal(run("computeComparable(state.rows)"), false);
+  assert.equal(run("rankRows(state.rows).has('b')"), false);
+  assert.equal(run("computeNumber(null)"), "—");
+  assert.equal(run("computeNumber(0.000013)"), "0.000013");
+});
