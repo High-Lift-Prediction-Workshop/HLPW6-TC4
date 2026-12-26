@@ -16,6 +16,7 @@ The `demo` command creates artificial inputs for offline workflow checks in eith
 
 - The [14 split definitions](../contract/splits/) pin training, validation and ordered test lists. They share eight distinct ordered test sets. Do not infer the training split from the test set alone.
 - The evaluator records its version and a SHA-256 hash of the [`contract/`](../contract/) file inventory, including each file’s digest. `evaluation.json` also records the environment, precision policy and hashes of the entry, prediction manifests, support index, reference recipe, truth bundle manifest and profile manifest. Use `evaluate-entry --resume` only with unchanged inputs and run settings; it rechecks the binding and completed case files.
+- The 0.4.0 tools require [compute.json](COMPUTE.md) for native packages. It is bound to the scored entry and covered by the ZIP manifest. The numerical evaluator identity and scientific contract remain unchanged. Compute metadata is self-reported. Synthetic demos are exempt.
 - `verify-package` checks the ordered case evidence, recomputes field metrics from stored statistics and split scores from case results, and re-scores compact predictions against matching profile support. It does not rerun inference or reconstruct the full native fields. Checksums establish integrity, not authorship or how a checkpoint was trained.
 
 ## Dataset and credit

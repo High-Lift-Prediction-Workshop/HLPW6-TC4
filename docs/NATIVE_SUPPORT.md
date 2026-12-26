@@ -2,6 +2,8 @@
 
 The [TC4 evaluator](RELEASE_STATUS.md) scores predictions on the original HiLiftAeroML mesh. It reads reference fields and geometry directly from native VTU files. You do not need to export a second set of reference arrays or install the VTK Python package, PhysicsNeMo or a GPU for scoring.
 
+Measure [training and inference compute](COMPUTE.md) separately. Fetching, installing and checking scoring support are outside the inference timing window.
+
 ## Install and check one case
 
 Use the shell variables from the [quickstart](PARTICIPANT_QUICKSTART.md) after declaring your entry and selecting a test case. Use a separate support directory for each split and scope. These commands specify the HLPW6 release source explicitly:

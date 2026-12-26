@@ -35,7 +35,7 @@
       <label class="check"><input id="latest-only" type="checkbox" checked> Latest revisions</label>
     </section>
     <div class="summary"><span><strong id="result-count">0</strong> results</span><span><strong id="selected-count">0</strong> selected for comparison</span><span>Fields <b>50%</b> · Forces <b>25%</b> · Profiles <b>25%</b></span></div>
-    <nav class="tabs" aria-label="Review views"><button class="active" data-view="submissions" aria-current="page">Results</button><button data-view="comparison">Compare metrics</button><button data-view="profiles">Cp &amp; velocity profiles</button><button data-view="regions">Regional diagnostics</button></nav>
+    <nav class="tabs" aria-label="Review views"><button class="active" data-view="submissions" aria-current="page">Results</button><button data-view="comparison">Compare metrics</button><button data-view="compute">Compute</button><button data-view="profiles">Cp &amp; velocity profiles</button><button data-view="regions">Regional diagnostics</button></nav>
     <section id="view-submissions" class="view">
       <div class="table-scroll"><table><thead><tr><th><span class="sr-only">Compare</span></th><th>Rank</th><th>Method / submission</th><th>Split</th><th>Scope</th><th class="number">Overall</th><th class="number">Fields</th><th class="number">Forces</th><th class="number">Profiles</th><th>Training</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody id="submissions-body"></tbody></table></div>
       <div id="empty-state" class="empty"><h2>Browse CFD profiles</h2><p>Explore native CFD cases without importing a ZIP.</p><button id="browse-profiles" class="button secondary" type="button">Browse CFD profiles</button></div>
@@ -48,6 +48,23 @@
       <p id="chart-note" class="note" hidden>Charts show scores from 0 to 100; higher is better. The table shows the original metrics.</p>
       <div class="table-scroll"><table id="metric-table"></table></div>
       <details class="reference"><summary>Metric IDs and weighting</summary><p>Primary surface errors use nodal dual-area weights; equal-entity errors weight each surface point equally. Volume errors weight valid points equally. Field errors are averaged equally across cases. Vector relative L2 uses all three components together; dimensional MAE (mean absolute error) and RMSE (root mean squared error) are per scalar component. Missing volume metrics display “Not submitted” and earn zero points.</p><div class="table-scroll"><table id="metric-definitions"></table></div></details>
+    </section>
+    <section id="view-compute" class="view" hidden>
+      <div class="section-heading"><h2>Inference across the full split</h2>
+        <p>Required for both scopes. Teams report their own costs. Compute does not affect the accuracy score.</p>
+      </div>
+      <p id="compute-message" class="note" role="status"></p>
+      <div id="compute-chart" class="chart"></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Method / workload</th><th>Hardware / precision</th><th class="number">Score</th><th class="number">Cases/s</th><th class="number">s/case</th><th class="number">Device-s/case</th><th class="number">Wall s</th><th class="number">Device-s</th><th class="number">Peak GiB/device</th><th>Timing</th></tr></thead>
+        <tbody id="inference-body"></tbody>
+      </table></div>
+      <p class="note">Seconds per case averages elapsed time over the test set. Concurrent jobs can finish multiple cases together. Expand Timing to check the included steps. A dash means unavailable.</p>
+      <div class="section-heading"><h2>Training by stage</h2><p>Each row covers all runs for that stage. Upstream costs are excluded. Estimates and different devices need separate interpretation.</p></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Method / workload</th><th>Stage</th><th>Hardware</th><th class="number">Wall h</th><th class="number">Device-h</th><th>Basis</th><th>Notes</th></tr></thead>
+        <tbody id="training-body"></tbody>
+      </table></div>
     </section>
     <section id="view-profiles" class="view" hidden>
       <div class="section-heading"><h2>Prediction profiles</h2><p>Cp cuts A–J and velocity stations B.2, B.3, C.1, C.2 and C.3.</p></div>

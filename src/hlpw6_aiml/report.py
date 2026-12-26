@@ -3,9 +3,31 @@ from __future__ import annotations
 from html import escape
 from pathlib import Path
 
+from .compute import compute_summary, read_compute
 from .contracts import scoring
 from .jsonio import read_json
 from .presentation import metric_label
+
+
+def compute_report(root: Path, result: dict) -> str:
+    if not (root / "compute.json").exists():
+        if result["evaluation_kind"] == "demonstration":
+            return ""
+        return "<p>Compute report missing. Run <code>hlpw6-aiml init-compute</code> before packaging.</p>"
+    record = read_compute(root, result["submission"])
+    summary = compute_summary(record)
+    rows = []
+    for key, value in summary.items():
+        if value is None or value == "":
+            continue
+        label = key.replace("_", " ").capitalize()
+        display = format(value, ".6g") if isinstance(value, float) else str(value)
+        rows.append(f"<tr><th scope='row'>{label}</th><td>{escape(display)}</td></tr>")
+    return (
+        "<h2>Compute · full split</h2><p>Self-reported. Excluded from scoring. "
+        "Training totals exclude upstream stages. Seconds per case is a campaign average.</p>"
+        f"<table>{''.join(rows)}</table>"
+    )
 
 
 def write_report(root: Path, output: Path) -> dict:
@@ -53,6 +75,7 @@ def write_report(root: Path, output: Path) -> dict:
 <title>HLPW6 — {title}</title><style>body{{font:16px/1.5 system-ui;margin:3rem auto;padding:0 1rem;max-width:960px;color:#14283f}}table{{border-collapse:collapse;width:100%;margin:1rem 0}}th,td{{padding:.6rem;border-bottom:1px solid #dce3eb;text-align:left}}td{{font-variant-numeric:tabular-nums}}code{{overflow-wrap:anywhere}}summary{{cursor:pointer;padding:1rem;background:#f0f5fa}}p{{max-width:75ch}}</style>
 <h1>HLPW6 AI/ML · {title}</h1><p>{escape(result["split"]["label"])} · {escape(scope)} · {len(cases)} cases</p>
 <p>Evaluation: <strong>{escape(result["evaluation_kind"])}</strong>. Maximum score {result["scoring"]["maximum_score"]}/100; weights are fixed. Missing volume predictions receive no points.</p>
+{compute_report(root, result)}
 <h2>Split results</h2>{table(result["metric_values"])}<h2>Case results</h2>{details}
 <details><summary>Metric IDs and weighting</summary><p>Primary surface errors use nodal dual-area weights; equal-entity errors weight each surface point equally. Volume errors weight valid points equally. MAE means mean absolute error; RMSE means root mean squared error.</p><table><thead><tr><th>Metric</th><th>ID</th><th>Weighting</th><th>Aggregation</th></tr></thead><tbody>{identifiers}</tbody></table></details>
 <p>Evaluator: {escape(result["evaluator"]["version"])}. This report stays on your computer.</p></html>"""

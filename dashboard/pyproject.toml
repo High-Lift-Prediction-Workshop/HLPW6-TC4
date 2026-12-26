@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hlpw6-aiml-dashboard"
-version = "0.3.0"
+version = "0.4.0"
 description = "Local dashboard for HLPW6 AI/ML HiLiftAeroML submissions"
 requires-python = ">=3.12,<3.13"
 license = {file = "LICENSE"}
 dependencies = [
-    "hlpw6-aiml-submission==0.3.0",
+    "hlpw6-aiml-submission==0.4.0",
     "fastapi>=0.116,<1",
     "python-multipart>=0.0.20,<1",
     "uvicorn[standard]>=0.35,<1",

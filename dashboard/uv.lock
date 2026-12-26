@@ -96,7 +96,7 @@ wheels = [
 
 [[package]]
 name = "hlpw6-aiml-dashboard"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
@@ -126,7 +126,7 @@ provides-extras = ["test"]
 
 [[package]]
 name = "hlpw6-aiml-submission"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "../" }
 dependencies = [
     { name = "jsonschema" },

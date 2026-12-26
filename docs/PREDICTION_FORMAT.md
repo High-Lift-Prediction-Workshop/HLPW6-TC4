@@ -1,5 +1,7 @@
 # From model output to native predictions
 
+Before running inference, [record the required compute measurements](COMPUTE.md#measure-one-complete-inference-run) for the whole split and the submitted scope. Include model-specific mapping. File export and scoring time are excluded.
+
 Use [export_inference.py](../examples/export_inference.py) after inference, from the checkout root in the [quickstart](PARTICIPANT_QUICKSTART.md) environment. It converts NumPy arrays, not checkpoints. It needs no model framework, GPU or VTK. It calls [export_predictions.py](../scripts/export_predictions.py) for you: use **one** exporter per case and domain, not both.
 
 For any of the 14 official splits, use the exact `test_case_ids` in your initialized `entry.json`. Export **surface** for every case in `surface_only`; export **surface and volume separately** for every case in `surface_and_volume`. Keep the case list in its declared order.
