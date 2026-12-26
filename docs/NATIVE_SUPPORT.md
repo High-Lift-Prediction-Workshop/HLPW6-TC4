@@ -1,6 +1,6 @@
 # Native scoring support
 
-The [checkpoint pilot](RELEASE_STATUS.md) scores predictions on the original HiLiftAeroML mesh. The evaluator reads reference fields and geometry directly from native VTU files. You do not need to export a second set of reference arrays or install the VTK Python package, PhysicsNeMo or a GPU for scoring.
+The [TC4 evaluator](RELEASE_STATUS.md) scores predictions on the original HiLiftAeroML mesh. It reads reference fields and geometry directly from native VTU files. You do not need to export a second set of reference arrays or install the VTK Python package, PhysicsNeMo or a GPU for scoring.
 
 ## Install and check one case
 

@@ -1,8 +1,11 @@
-# HLPW6 TC4 · HiLiftAeroML checkpoint pilot
+# HLPW6 Test Case 4 · HiLiftAeroML submissions
 
-Run your model on an official HiLiftAeroML test split, score its predictions **locally against the native CFD reference**, and send a compact result to the HLPW6 AI/ML Technical Working Group. Your model checkpoint and full prediction fields stay with you.
+**Submissions are open for the HLPW6 AI/ML mini-workshop at AIAA SciTech on 13 January 2027.**
+Please send your results as soon as possible and **no later than 7 January 2027**. The [AI/ML Technical Focus Group](https://aiaa-hlpw.org/HLPW6/TFG_AIML) will announce details for the full workshop separately.
 
-The [public checkpoint pilot](docs/RELEASE_STATUS.md) covers **all 14 official splits** in both scopes. General workshop intake is not open. Choose the split that matches your training and cover its entire test set.
+[Dataset](https://huggingface.co/datasets/nvidia/HiLiftAeroML) · [Submission quickstart](docs/PARTICIPANT_QUICKSTART.md) · [Local dashboard](dashboard/README.md) · [Evaluation status](docs/RELEASE_STATUS.md)
+
+Run your model on **one of the 14 official splits** that matches your training. Score every test case locally against the native HiLiftAeroML CFD reference. Choose either scope below.
 
 | Prediction scope | Required native fields | Maximum score |
 |---|---|---:|
@@ -24,11 +27,12 @@ python -m pip install .
 hlpw6-aiml list-splits
 ```
 
-## Run the pilot
+## Submit a result
 
 1. **[Follow the participant quickstart](docs/PARTICIPANT_QUICKSTART.md#2-declare-an-entry)** to declare your entry, reuse or download test data and install scoring support.
 2. Run your own inference. Use [the inference example](examples/export_inference.py) or export [prediction chunks](docs/PREDICTION_FORMAT.md) with `python scripts/export_predictions.py`. Check one case, score the full split and review the local report.
-3. **[Package and verify](docs/SUBMISSION.md)**, then email only `submission.zip` and `submission.zip.sha256` privately to [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk).
+3. **[Package the result and verify the ZIP and checksum](docs/SUBMISSION.md)**. You can also check the ZIP in the local dashboard below.
+4. Email only `submission.zip` and `submission.zip.sha256` directly to [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk). Keep your checkpoint, full predictions and HTML report local.
 
 Want to check the installation without downloading CFD data? Try the [offline smoke check](docs/PARTICIPANT_GUIDE.md#offline-smoke-check).
 
@@ -42,6 +46,6 @@ uv sync
 uv run hlpw6-dashboard
 ```
 
-Open [http://localhost:8080](http://localhost:8080). Importing a ZIP does not submit it. The dashboard is not needed for scoring or submission.
+Open [http://localhost:8080](http://localhost:8080) and import `submission.zip` to review your scores and compare predicted profiles with CFD. Importing the ZIP keeps it on your computer. Email the two verified files to submit.
 
 Code: Apache-2.0. HiLiftAeroML data: CC BY 4.0. See [NOTICE](NOTICE) and [UPSTREAM.json](UPSTREAM.json) for attribution.

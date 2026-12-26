@@ -52,8 +52,8 @@ def _regional_reports(regions: dict) -> dict:
         "hlpw6-aiml-regional-aggregate-v1": {
             "label": "Legacy regions (v1, including demos)",
             "description": (
-                "The first volume region is a signed-distance band around the airframe, "
-                "not the coordinate envelope used for pilot predictions."
+                "The first volume region uses a signed-distance band around the airframe. "
+                "Current TC4 submissions use a coordinate envelope."
             ),
             "surface": regions["surface"]["region_order"],
             "volume": regions["volume"]["region_order"],

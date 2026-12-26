@@ -1,6 +1,8 @@
-# Package and email a TC4 pilot result
+# Submit a TC4 result for AIAA SciTech
 
-This private email route is for the **HLPW6 TC4 checkpoint pilot only**, not general workshop intake. Send one result for one official split and one prediction scope.
+**Submissions are open for the HLPW6 mini-workshop on 13 January 2027.** Please email your results as soon as possible and **no later than 7 January 2027**. The full workshop will have a separate call for submissions.
+
+Send one result for one official split and one prediction scope per ZIP.
 
 ## Before packaging
 
@@ -28,6 +30,10 @@ hlpw6-aiml verify-package "$run/submission.zip" --support "$support"
 
 Look for `"valid": true` and `submission.zip: OK`. On macOS, use `(cd "$run" && shasum -a 256 -c submission.zip.sha256)` for the checksum. If either check fails, resolve the error before sending. Do not edit, rename or recompress the files.
 
+## Optional local check
+
+Run the [TC4 dashboard locally](../dashboard/README.md) and import `submission.zip`. You can review your scores and compare the predicted profiles with CFD. This step keeps the ZIP on your computer. You still need to email the two files below.
+
 ## Email only the two generated files
 
 Email [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk) **privately** with these two attachments from `$run/`:
@@ -35,6 +41,6 @@ Email [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk) **privately** with t
 - `submission.zip` — declaration, scores, per-case evidence, diagnostics and compact predicted profiles.
 - `submission.zip.sha256` — the matching SHA-256 checksum.
 
-Suggested subject: `HLPW6 TC4 pilot — <submission_id> — <split_id> — <prediction_scope>`.
+Use a subject such as `HLPW6 TC4 SciTech — <submission_id> — <split_id> — <prediction_scope>`.
 
 Keep model checkpoints, native fields, prediction chunks, meshes, scoring support, evaluation directories and HTML reports local. Do not post the ZIP or checksum in a public issue or pull request.

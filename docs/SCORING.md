@@ -1,6 +1,6 @@
 # Scoring reference
 
-The [TC4 pilot](RELEASE_STATUS.md) scores checkpoint predictions locally against the [native HiLiftAeroML reference](NATIVE_SUPPORT.md). A split score requires every test case in the declared split and every required point in the declared scope. A single-case evaluation is a diagnostic, not a split score.
+The [TC4 evaluator](RELEASE_STATUS.md) scores predictions locally against the [native HiLiftAeroML reference](NATIVE_SUPPORT.md). A split score requires every test case in the declared split and every required point in the declared scope. Use a single-case evaluation to check your setup.
 
 ## Score components
 
