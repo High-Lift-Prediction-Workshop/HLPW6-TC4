@@ -21,7 +21,7 @@ Open **[http://localhost:8080](http://localhost:8080)**. Stop with Ctrl+C. Use `
 2. To inspect your model, first [score predictions locally and package them](../docs/PARTICIPANT_QUICKSTART.md). Choose or drop the resulting ZIP. Import checks the package and recomputes its profile metrics against the pinned reference. It does **not** rerun inference or rescore full fields. Check the [separate SHA-256 checksum](../docs/SUBMISSION.md) when receiving a ZIP.
 3. Select compatible results from the same split and evaluator to compare them. Both prediction scopes are supported. Surface-only entries have no predicted volume profiles. Use `--allow-demo` only to explore synthetic demo ZIPs; they are unranked and cannot be overlaid on real CFD.
 
-Import is not submission. Follow the [private pilot submission instructions](../docs/SUBMISSION.md) to send only the ZIP and its checksum. Do not attach participant files to GitHub issues or pull requests.
+**Submissions are open for the HLPW6 mini-workshop at AIAA SciTech on 13 January 2027.** Please [email the verified ZIP and checksum](../docs/SUBMISSION.md) as soon as possible and **no later than 7 January 2027**. Importing a ZIP keeps it local. Do not attach participant files to GitHub issues or pull requests.
 
 ## Reference files and offline use
 

@@ -1,6 +1,8 @@
 # HLPW6 TC4 participant quickstart
 
-Use your own model to predict the full test set for **one of the 14 official splits**. The checkpoint pilot scores those predictions locally against native HiLiftAeroML CFD data. It is not general workshop intake.
+**Submissions are open for the HLPW6 mini-workshop at AIAA SciTech on 13 January 2027.** Please send results as soon as possible and **no later than 7 January 2027**.
+
+Use your own model to predict the full test set for **one of the 14 official splits**. Score those predictions locally against the native [HiLiftAeroML CFD data](https://huggingface.co/datasets/nvidia/HiLiftAeroML). The example uses the 22° surface split. For the 4° example, set `split=single_aoa_4` in step 2 if it matches your training.
 
 ## 1. Install
 
@@ -149,4 +151,6 @@ hlpw6-aiml verify-package "$run/submission.zip" --support "$support"
 (cd "$run" && sha256sum -c submission.zip.sha256)
 ```
 
-After [both checks pass](SUBMISSION.md), email only `submission.zip` and `submission.zip.sha256` privately to [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk) for the pilot. Keep the checkpoint, full fields and HTML report local.
+After [both checks pass](SUBMISSION.md), you can import `submission.zip` into the [optional local dashboard](../dashboard/README.md) to compare your predictions with CFD profiles. Importing the ZIP does not send it.
+
+**Email only `submission.zip` and `submission.zip.sha256`** directly to [neil@neilashton.co.uk](mailto:neil@neilashton.co.uk) by **7 January 2027**. Keep the checkpoint, full fields and HTML report local.

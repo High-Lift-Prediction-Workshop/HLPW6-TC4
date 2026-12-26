@@ -1,10 +1,13 @@
 # HLPW6 TC4 participant guide
 
-Start with the **[participant quickstart](PARTICIPANT_QUICKSTART.md)** for the public checkpoint pilot. Choose any of the 14 official splits and either `surface_only` or `surface_and_volume`. Score the complete test set locally against the native HiLiftAeroML reference.
+**Submissions are open for the HLPW6 mini-workshop at AIAA SciTech on 13 January 2027.** Please send results as soon as possible and **no later than 7 January 2027**.
+
+Start with the **[participant quickstart](PARTICIPANT_QUICKSTART.md)**. Choose the official split that matches your training and either `surface_only` or `surface_and_volume`. Score the complete test set locally against the native HiLiftAeroML reference.
 
 - [Prediction format](PREDICTION_FORMAT.md) and [inference example](../examples/export_inference.py)
 - [Scoring and diagnostics](SCORING.md)
-- [Package, verify and email a pilot result](SUBMISSION.md) — private pilot submissions only, not general workshop intake.
+- [Package, verify and email a result](SUBMISSION.md)
+- [Check your ZIP in the optional local dashboard](../dashboard/README.md)
 
 ## Offline smoke check
 
